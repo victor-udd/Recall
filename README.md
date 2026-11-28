@@ -18,7 +18,7 @@ npm run dev
 
 `GET http://127.0.0.1:3000/health` should return `{"status":"ok"}`.
 
-Recall runs with deterministic fake providers and requires no Gemini API key. Live Gemini testing is optional and comes later.
+Recall defaults to deterministic fake providers and requires no Gemini API key. Gemini mode is opt-in via `PROVIDER_MODE=gemini` plus `GEMINI_API_KEY`; automated tests and CI never use it.
 
 ## Document ingestion (M2)
 
@@ -191,6 +191,14 @@ npm run eval:answers:live
 It calls `POST /ask` over HTTP, prints only answer/citation summaries, and is never part of the default test suite. Do not claim real Gemini answer quality was evaluated unless this script was actually run against a Gemini-backed service and the outputs were reviewed.
 
 Rate limiting is not distributed. `APP_RATE_LIMIT_PER_MINUTE` is local configuration only, and any in-memory limiter is single-process: it is not shared across multiple instances, containers, or workers. Do not rely on it as a global abuse-control boundary.
+
+## Provider modes and embedding spaces
+
+`PROVIDER_MODE=fake` is the default. `PROVIDER_MODE=gemini` uses `gemini-embedding-2` for 768-dimensional document/question embeddings and `gemini-3.5-flash-lite` for answers. `GEMINI_API_KEY` is required in Gemini mode. Do not substitute a different generation model silently.
+
+Fake embeddings and Gemini embeddings are incompatible vector spaces. **Switching provider modes requires deleting and reprocessing every existing document** so all stored chunks are embedded by the active provider. Re-upload the same documents after changing modes; checksum deduplication means stale documents may need to be deleted first.
+
+Recall stores the embedding model and dimensions with every vector. Retrieval searches only vectors from the active provider and never mixes spaces. Additionally, if any `READY` document has embeddings from another space, retrieval fails closed with `503` and `EMBEDDING_SPACE_MISMATCH` until reprocessing is complete. `MIN_SIMILARITY` must be recalibrated when moving from fake lexical vectors to Gemini semantic embeddings.
 
 ## Local database
 

@@ -43,7 +43,7 @@ export const openApiSpec = {
         operationId: 'uploadDocument',
         summary: 'Upload a plain-text or Markdown document',
         description:
-          'Uploads a UTF-8 file, normalizes line endings, deduplicates by SHA-256 checksum, and processes it synchronously with fake providers. PDF files are not supported.',
+          'Uploads a UTF-8 file, normalizes line endings, deduplicates by SHA-256 checksum, and processes it synchronously with the configured embedding provider. PDF files are not supported.',
         requestBody: {
           required: true,
           content: {
@@ -104,7 +104,7 @@ export const openApiSpec = {
         operationId: 'retrieveDocuments',
         summary: 'Retrieve relevant document chunks for a question',
         description:
-          'Embeds the question with the same fake provider used for documents, searches READY chunks with pgvector cosine similarity, and applies the configured threshold. This endpoint does not generate an answer.',
+          'Embeds the question with the same configured provider used for documents, searches READY chunks with pgvector cosine similarity, and applies the configured threshold. Vectors from incompatible embedding spaces are never mixed. This endpoint does not generate an answer.',
         requestBody: {
           required: true,
           content: {
