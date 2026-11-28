@@ -13,8 +13,19 @@ export interface NormalizedDocumentContent {
   checksum: string;
 }
 
+export type DocumentContentErrorCode =
+  | 'EMPTY_DOCUMENT'
+  | 'DOCUMENT_TOO_LARGE'
+  | 'UNSUPPORTED_MIME_TYPE'
+  | 'EXTENSION_MISMATCH'
+  | 'INVALID_UTF8'
+  | 'BINARY_CONTENT';
+
 export class DocumentContentError extends Error {
-  constructor(message: string) {
+  constructor(
+    readonly code: DocumentContentErrorCode,
+    message: string,
+  ) {
     super(message);
     this.name = 'DocumentContentError';
   }
@@ -34,7 +45,10 @@ export function validateDocumentType(filename: string, mimeType: string): Allowe
   const normalizedMimeType = normalizeMimeType(mimeType);
 
   if (!Object.hasOwn(ALLOWED_DOCUMENT_TYPES, normalizedMimeType)) {
-    throw new DocumentContentError(`Unsupported MIME type: ${normalizedMimeType || 'none'}`);
+    throw new DocumentContentError(
+      'UNSUPPORTED_MIME_TYPE',
+      `Unsupported MIME type: ${normalizedMimeType || 'none'}`,
+    );
   }
 
   const allowed: readonly string[] = ALLOWED_DOCUMENT_TYPES[normalizedMimeType as AllowedDocumentMimeType];
@@ -42,6 +56,7 @@ export function validateDocumentType(filename: string, mimeType: string): Allowe
 
   if (!allowed.includes(extension)) {
     throw new DocumentContentError(
+      'EXTENSION_MISMATCH',
       `Filename extension .${extension || 'none'} does not match ${normalizedMimeType}`,
     );
   }
@@ -55,7 +70,7 @@ export function normalizeDocumentText(text: string): string {
 
 export function assertUsableDocumentText(text: string): void {
   if (text.length === 0 || text.trim().length === 0) {
-    throw new DocumentContentError('Document is empty');
+    throw new DocumentContentError('EMPTY_DOCUMENT', 'Document is empty');
   }
 
   for (const character of text) {
@@ -67,25 +82,31 @@ export function assertUsableDocumentText(text: string): void {
       codePoint === 0xfffd;
 
     if (isForbiddenControl) {
-      throw new DocumentContentError('Document contains binary or invalid text content');
+      throw new DocumentContentError(
+        'BINARY_CONTENT',
+        'Document contains binary or invalid text content',
+      );
     }
   }
 }
 
 export function normalizeDocument(buffer: Buffer, maxBytes?: number): NormalizedDocumentContent {
   if (buffer.length === 0) {
-    throw new DocumentContentError('Document is empty');
+    throw new DocumentContentError('EMPTY_DOCUMENT', 'Document is empty');
   }
 
   if (maxBytes !== undefined && buffer.length > maxBytes) {
-    throw new DocumentContentError(`Document exceeds the ${maxBytes}-byte upload limit`);
+    throw new DocumentContentError(
+      'DOCUMENT_TOO_LARGE',
+      `Document exceeds the ${maxBytes}-byte upload limit`,
+    );
   }
 
   let decoded: string;
   try {
     decoded = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(buffer);
   } catch {
-    throw new DocumentContentError('Document is not valid UTF-8');
+    throw new DocumentContentError('INVALID_UTF8', 'Document is not valid UTF-8');
   }
 
   const text = normalizeDocumentText(decoded);

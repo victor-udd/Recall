@@ -14,6 +14,7 @@ export interface UpdateDocumentInput {
   errorCode?: string | null;
   errorMessage?: string | null;
   processedAt?: Date | null;
+  expectedStatus?: DocumentStatus;
 }
 
 export interface ListDocumentsInput {
