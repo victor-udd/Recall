@@ -11,3 +11,15 @@ export {
   type UploadDocumentInput,
   type UploadDocumentResult,
 } from './uploadDocument.js';
+export {
+  EmbedQuestion,
+  type EmbeddedQuestion,
+} from './embedQuestion.js';
+export {
+  RetrieveDocuments,
+  type RetrieveDocumentsInput,
+} from './retrieveDocuments.js';
+export {
+  validateRetrievalConfig,
+  type RetrievalConfig,
+} from './retrievalConfig.js';

@@ -10,8 +10,16 @@ import {
   DocumentStatusConflictError,
   DuplicateDocumentChecksumError,
   InvalidDocumentStatusError,
+  RetrievalError,
+  type RetrievalErrorCode,
 } from '../../domain/errors.js';
 import { HttpError } from './error.js';
+
+const RETRIEVAL_CLIENT_ERRORS: readonly RetrievalErrorCode[] = [
+  'INVALID_QUESTION',
+  'QUESTION_TOO_LONG',
+  'INVALID_TOP_K',
+];
 
 export function domainErrorMiddleware(
   error: unknown,
@@ -51,6 +59,17 @@ export function domainErrorMiddleware(
 
   if (error instanceof DocumentProcessingFailure) {
     next(new HttpError(422, error.code, error.message));
+    return;
+  }
+
+  if (error instanceof RetrievalError) {
+    if (RETRIEVAL_CLIENT_ERRORS.includes(error.code)) {
+      next(new HttpError(400, error.code, error.message));
+    } else if (error.code === 'RETRIEVAL_FAILED') {
+      next(new HttpError(503, 'RETRIEVAL_UNAVAILABLE', 'Retrieval is temporarily unavailable'));
+    } else {
+      next(new HttpError(422, error.code, error.message));
+    }
     return;
   }
 

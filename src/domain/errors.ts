@@ -9,9 +9,20 @@ export type DocumentErrorCode =
   | 'PERSISTENCE_FAILED'
   | 'PROCESSING_FAILED';
 
+export type RetrievalErrorCode =
+  | 'INVALID_QUESTION'
+  | 'QUESTION_TOO_LONG'
+  | 'INVALID_TOP_K'
+  | 'RETRIEVAL_PROVIDER_FAILED'
+  | 'RETRIEVAL_TIMEOUT'
+  | 'INVALID_EMBEDDING_DIMENSIONS'
+  | 'RETRIEVAL_FAILED';
+
+export type RecallErrorCode = DocumentErrorCode | RetrievalErrorCode;
+
 export class RecallDomainError extends Error {
   constructor(
-    readonly code: DocumentErrorCode,
+    readonly code: RecallErrorCode,
     message: string,
   ) {
     super(message);
@@ -54,8 +65,23 @@ export class DocumentStatusConflictError extends RecallDomainError {
 }
 
 export class DocumentProcessingFailure extends RecallDomainError {
+  declare readonly code: DocumentErrorCode;
+
   constructor(code: DocumentErrorCode, message: string) {
     super(code, message);
     this.name = 'DocumentProcessingFailure';
+  }
+}
+
+export class RetrievalError extends RecallDomainError {
+  declare readonly code: RetrievalErrorCode;
+
+  constructor(
+    code: RetrievalErrorCode,
+    message: string,
+    readonly causeCode?: string,
+  ) {
+    super(code, message);
+    this.name = 'RetrievalError';
   }
 }

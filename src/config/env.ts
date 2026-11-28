@@ -23,7 +23,7 @@ const envSchema = z
     CHUNK_SIZE_TOKENS: z.coerce.number().int().positive().default(500),
     CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(75),
     TOP_K: z.coerce.number().int().min(1).max(10).default(5),
-    MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.65),
+    MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.12),
     APP_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
 
     GEMINI_API_KEY: z.string().min(1).optional(),

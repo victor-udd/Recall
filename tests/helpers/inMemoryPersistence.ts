@@ -91,12 +91,26 @@ export class InMemoryDocumentRepository implements DocumentRepository {
   }
 }
 
+interface StoredEmbeddings {
+  model: string;
+  dimensions: number;
+  chunks: NewChunkEmbedding[];
+}
+
+function cosineSimilarity(left: readonly number[], right: readonly number[]): number {
+  if (left.length !== right.length) {
+    return 0;
+  }
+  return left.reduce((sum, value, index) => sum + value * (right[index] ?? 0), 0);
+}
+
 export class InMemoryEmbeddingStore implements EmbeddingStore {
-  private readonly chunksByDocument = new Map<string, NewChunkEmbedding[]>();
+  private readonly chunksByDocument = new Map<string, StoredEmbeddings>();
 
   constructor(private readonly documents: DocumentRepository) {}
 
   failNextReplace = false;
+  failNextSearch = false;
 
   async replaceDocumentEmbeddings(
     documentId: string,
@@ -116,15 +130,51 @@ export class InMemoryEmbeddingStore implements EmbeddingStore {
         throw new Error(`Expected ${dimensions}-dimensional vector`);
       }
     }
-    this.chunksByDocument.set(documentId, clone(chunks));
+    this.chunksByDocument.set(documentId, clone({ model, dimensions, chunks }));
   }
 
   getChunks(documentId: string): NewChunkEmbedding[] {
-    return clone(this.chunksByDocument.get(documentId) ?? []);
+    return clone(this.chunksByDocument.get(documentId)?.chunks ?? []);
   }
 
-  async search(_input: EmbeddingSearchInput): Promise<EmbeddingSearchMatch[]> {
-    throw new Error('Search is not implemented by the in-memory test store');
+  async search(input: EmbeddingSearchInput): Promise<EmbeddingSearchMatch[]> {
+    if (this.failNextSearch) {
+      this.failNextSearch = false;
+      throw new Error('Simulated search failure');
+    }
+
+    const matches: EmbeddingSearchMatch[] = [];
+    for (const [documentId, stored] of this.chunksByDocument) {
+      const document = await this.documents.findById(documentId);
+      if (
+        !document ||
+        document.status !== 'READY' ||
+        stored.model !== input.model ||
+        stored.dimensions !== input.dimensions ||
+        (input.documentIds && !input.documentIds.includes(documentId))
+      ) {
+        continue;
+      }
+
+      for (const chunk of stored.chunks) {
+        const similarity = cosineSimilarity(input.vector, chunk.vector);
+        if (Number.isFinite(similarity) && similarity >= input.minSimilarity) {
+          matches.push({
+            chunkId: `${documentId}:${chunk.ordinal}`,
+            documentId,
+            ordinal: chunk.ordinal,
+            content: chunk.content,
+            metadata: clone(chunk.metadata),
+            filename: document.filename,
+            similarity,
+          });
+        }
+      }
+    }
+
+    return matches
+      .sort((left, right) => right.similarity - left.similarity)
+      .slice(0, input.topK);
   }
 }
 
