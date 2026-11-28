@@ -1,4 +1,4 @@
-import type { Document as PrismaDocument } from '@prisma/client';
+import type { Document as PrismaDocument } from '../../src/generated/prisma/client.js';
 import { describe, expect, it } from 'vitest';
 
 import { toDocumentRecord } from '../../src/infrastructure/repositories/prismaDocumentRepository.js';

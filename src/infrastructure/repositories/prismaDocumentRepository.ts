@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import type { DocumentRecord } from '../../domain/document.js';
 import type {
   CreateDocumentInput,
