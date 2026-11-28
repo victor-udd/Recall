@@ -8,6 +8,7 @@ export type {
   LanguageModelInput,
   LanguageModelOutput,
   LanguageModelProvider,
+  StructuredResponseFormat,
 } from './languageModelProvider.js';
 export type {
   CreateDocumentInput,

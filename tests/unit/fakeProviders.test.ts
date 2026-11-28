@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { ANSWER_JSON_SCHEMA } from '../../src/domain/answer.js';
 import { FakeEmbeddingProvider } from '../../src/infrastructure/providers/embeddings/fakeEmbeddingProvider.js';
 import { FakeLanguageModelProvider } from '../../src/infrastructure/providers/llm/fakeLanguageModelProvider.js';
+
+const structuredInput = {
+  system: 's',
+  prompt: 'p',
+  responseFormat: { type: 'json' as const, schema: ANSWER_JSON_SCHEMA },
+};
 
 describe('FakeEmbeddingProvider', () => {
   it('returns deterministic 768-dimensional normalized vectors', async () => {
@@ -37,18 +44,18 @@ describe('FakeEmbeddingProvider', () => {
 describe('FakeLanguageModelProvider', () => {
   it('returns a deterministic answer with a citation', async () => {
     const provider = new FakeLanguageModelProvider();
-    const output = await provider.generate({ system: 's', prompt: 'p' }, {});
+    const output = await provider.generate(structuredInput, {});
 
     expect(output.text).toContain('[1]');
   });
 
   it('supports insufficient-context and failure paths', async () => {
     await expect(
-      new FakeLanguageModelProvider('insufficient').generate({ system: 's', prompt: 'p' }, {}),
+      new FakeLanguageModelProvider('insufficient').generate(structuredInput, {}),
     ).resolves.toEqual({ text: 'INSUFFICIENT_CONTEXT' });
 
     await expect(
-      new FakeLanguageModelProvider('error').generate({ system: 's', prompt: 'p' }, {}),
+      new FakeLanguageModelProvider('error').generate(structuredInput, {}),
     ).rejects.toThrow(/failure/);
   });
 });

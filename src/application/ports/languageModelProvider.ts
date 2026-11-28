@@ -1,8 +1,14 @@
 import type { ProviderCallOptions } from './embeddingProvider.js';
 
+export interface StructuredResponseFormat {
+  type: 'json';
+  schema: Record<string, unknown>;
+}
+
 export interface LanguageModelInput {
   system: string;
   prompt: string;
+  responseFormat: StructuredResponseFormat;
   maxTokens?: number;
 }
 
