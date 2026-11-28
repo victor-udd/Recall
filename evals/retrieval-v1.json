@@ -1,6 +1,16 @@
 {
-  "version": "1.0",
-  "purpose": "Synthetic evaluation set for M3 retrieval quality; Recall M2 does not implement retrieval.",
+  "version": "1.1",
+  "purpose": "Synthetic evaluation set for M3 retrieval quality. All examples are fictional.",
+  "changelog": [
+    "1.0: initial ten answerable question/source examples across five synthetic documents.",
+    "1.1: preserved all 1.0 content; added retrieval config, five more answerable examples, and five unanswerable examples to measure insufficient-context behavior. Evaluation uses smaller chunks than production because these synthetic documents are short, and scores relevance at the annotated source-document level."
+  ],
+  "config": {
+    "topK": 5,
+    "minSimilarity": 0.12,
+    "chunkSizeTokens": 20,
+    "overlapTokens": 4
+  },
   "documents": [
     {
       "id": "doc-onboarding",
@@ -138,6 +148,86 @@
           "excerpt": "Audit logs are retained for one year for security investigations."
         }
       ]
+    },
+    {
+      "id": "q11",
+      "question": "What does a new engineer receive on day one?",
+      "relevantSources": [
+        {
+          "documentId": "doc-onboarding",
+          "headingPath": ["Onboarding", "First week"],
+          "excerpt": "New engineers receive their laptop and accounts on day one."
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "Which incidents are acknowledged within one hour?",
+      "relevantSources": [
+        {
+          "documentId": "doc-incident",
+          "headingPath": ["Incident response", "Severity levels"],
+          "excerpt": "A Sev-2 incident is acknowledged within one hour during business hours."
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "When must a written postmortem be completed?",
+      "relevantSources": [
+        {
+          "documentId": "doc-incident",
+          "headingPath": ["Incident response", "Postmortems"],
+          "excerpt": "Every Sev-1 and customer-impacting Sev-2 incident requires a written postmortem within five business days."
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "When are annual plans refunded prorated?",
+      "relevantSources": [
+        {
+          "documentId": "doc-billing",
+          "headingPath": ["Billing", "Refunds"],
+          "excerpt": "Annual plans are refunded prorated only when required by law."
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "How often are restore drills run?",
+      "relevantSources": [
+        {
+          "documentId": "doc-data",
+          "headingPath": ["Data retention", "Backups"],
+          "excerpt": "Restore drills run monthly."
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "question": "Which telescope detects exoplanet atmospheres?",
+      "relevantSources": []
+    },
+    {
+      "id": "n02",
+      "question": "Why do bees perform waggle dances?",
+      "relevantSources": []
+    },
+    {
+      "id": "n03",
+      "question": "Where can hikers find alpine glaciers?",
+      "relevantSources": []
+    },
+    {
+      "id": "n04",
+      "question": "How do chefs temper chocolate?",
+      "relevantSources": []
+    },
+    {
+      "id": "n05",
+      "question": "Which composer wrote nine symphonies?",
+      "relevantSources": []
     }
   ]
 }
