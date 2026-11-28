@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import type {
   EmbeddingSearchInput,
   EmbeddingSearchMatch,
+  EmbeddingSpaceSummary,
   EmbeddingStore,
   NewChunkEmbedding,
 } from '../../application/ports/index.js';
@@ -108,6 +109,29 @@ export class PrismaEmbeddingStore implements EmbeddingStore {
       metadata: row.metadata,
       filename: row.filename,
       similarity: row.similarity,
+    }));
+  }
+
+  async getEmbeddingSpaces(): Promise<EmbeddingSpaceSummary[]> {
+    const rows = await this.prisma.$queryRaw<
+      Array<{ model: string; dimensions: number; chunkCount: bigint }>
+    >`
+      SELECT
+        e."model" AS "model",
+        e."dimensions" AS "dimensions",
+        COUNT(*)::bigint AS "chunkCount"
+      FROM "Embedding" e
+      JOIN "Chunk" c ON c."id" = e."chunkId"
+      JOIN "Document" d ON d."id" = c."documentId"
+      WHERE d."status"::text = 'READY'
+      GROUP BY e."model", e."dimensions"
+      ORDER BY e."model", e."dimensions"
+    `;
+
+    return rows.map((row) => ({
+      model: row.model,
+      dimensions: row.dimensions,
+      chunkCount: Number(row.chunkCount),
     }));
   }
 }

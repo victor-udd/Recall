@@ -22,6 +22,11 @@ const RETRIEVAL_CLIENT_ERRORS: readonly RetrievalErrorCode[] = [
   'INVALID_TOP_K',
 ];
 
+const RETRIEVAL_UNAVAILABLE_ERRORS: readonly RetrievalErrorCode[] = [
+  'RETRIEVAL_FAILED',
+  'EMBEDDING_SPACE_MISMATCH',
+];
+
 export function domainErrorMiddleware(
   error: unknown,
   _req: Request,
@@ -66,7 +71,7 @@ export function domainErrorMiddleware(
   if (error instanceof RetrievalError) {
     if (RETRIEVAL_CLIENT_ERRORS.includes(error.code)) {
       next(new HttpError(400, error.code, error.message));
-    } else if (error.code === 'RETRIEVAL_FAILED') {
+    } else if (RETRIEVAL_UNAVAILABLE_ERRORS.includes(error.code)) {
       next(new HttpError(503, 'RETRIEVAL_UNAVAILABLE', 'Retrieval is temporarily unavailable'));
     } else {
       next(new HttpError(422, error.code, error.message));

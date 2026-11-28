@@ -24,6 +24,12 @@ export interface EmbeddingSearchMatch {
   similarity: number;
 }
 
+export interface EmbeddingSpaceSummary {
+  model: string;
+  dimensions: number;
+  chunkCount: number;
+}
+
 export interface EmbeddingStore {
   replaceDocumentEmbeddings(
     documentId: string,
@@ -32,4 +38,5 @@ export interface EmbeddingStore {
     chunks: NewChunkEmbedding[],
   ): Promise<void>;
   search(input: EmbeddingSearchInput): Promise<EmbeddingSearchMatch[]>;
+  getEmbeddingSpaces(): Promise<EmbeddingSpaceSummary[]>;
 }

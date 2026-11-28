@@ -27,7 +27,10 @@ async function embeddingCount(documentId: string): Promise<number> {
   return Number(rows[0]?.count ?? 0);
 }
 
-async function insertReadyDocument(filename: string) {
+async function insertDocumentOnce(
+  filename: string,
+  status: 'PENDING' | 'READY' = 'READY',
+) {
   const created = await documents.create({
     filename,
     mimeType: 'text/plain',
@@ -35,7 +38,11 @@ async function insertReadyDocument(filename: string) {
     checksum: createHash('sha256').update(filename).digest('hex'),
     rawText: 'hello',
   });
-  return documents.update(created.id, { status: 'READY' });
+  return documents.update(created.id, { status });
+}
+
+async function insertReadyDocument(filename: string) {
+  return insertDocumentOnce(filename, 'READY');
 }
 
 beforeEach(async () => {
@@ -91,6 +98,22 @@ describe('PrismaEmbeddingStore', () => {
       filename: `${prefix}b.txt`,
     });
     expect(matches[0].similarity).toBeCloseTo(1, 5);
+  });
+
+  it('reports READY embedding spaces so incompatible providers can be detected', async () => {
+    const ready = await insertReadyDocument(`${prefix}g.txt`);
+    const pending = await insertDocumentOnce(`${prefix}h.txt`, 'PENDING');
+    await embeddings.replaceDocumentEmbeddings(ready.id, model, dimensions, [
+      { ordinal: 0, content: 'alpha', metadata: {}, vector: unitVector(0) },
+      { ordinal: 1, content: 'beta', metadata: {}, vector: unitVector(1) },
+    ]);
+    await embeddings.replaceDocumentEmbeddings(pending.id, 'other-embedding-768', dimensions, [
+      { ordinal: 0, content: 'hidden', metadata: {}, vector: unitVector(0) },
+    ]);
+
+    expect(await embeddings.getEmbeddingSpaces()).toEqual([
+      { model, dimensions, chunkCount: 2 },
+    ]);
   });
 
   it('filters by document id and embedding metadata', async () => {

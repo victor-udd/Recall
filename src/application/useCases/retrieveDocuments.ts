@@ -1,6 +1,10 @@
 import { RetrievalError } from '../../domain/errors.js';
 import { MAX_TOP_K, SAFE_RETRIEVAL_MESSAGES, type RetrievalResult } from '../../domain/retrieval.js';
-import type { EmbeddingSearchMatch, EmbeddingStore } from '../ports/index.js';
+import type {
+  EmbeddingSearchMatch,
+  EmbeddingSpaceSummary,
+  EmbeddingStore,
+} from '../ports/index.js';
 import { EmbedQuestion } from './embedQuestion.js';
 import { validateRetrievalConfig, type RetrievalConfig } from './retrievalConfig.js';
 
@@ -30,6 +34,24 @@ export class RetrieveDocuments {
     }
 
     const embedded = await this.embedQuestion.execute(input.question, { signal: opts.signal });
+
+    let spaces: EmbeddingSpaceSummary[];
+    try {
+      spaces = await this.embeddings.getEmbeddingSpaces();
+    } catch {
+      throw new RetrievalError('RETRIEVAL_FAILED', SAFE_RETRIEVAL_MESSAGES.RETRIEVAL_FAILED);
+    }
+    if (
+      spaces.some(
+        (space) =>
+          space.model !== embedded.model || space.dimensions !== embedded.dimensions,
+      )
+    ) {
+      throw new RetrievalError(
+        'EMBEDDING_SPACE_MISMATCH',
+        SAFE_RETRIEVAL_MESSAGES.EMBEDDING_SPACE_MISMATCH,
+      );
+    }
 
     let matches: EmbeddingSearchMatch[];
     try {

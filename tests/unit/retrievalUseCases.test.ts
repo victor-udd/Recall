@@ -196,6 +196,31 @@ describe('RetrieveDocuments', () => {
     });
   });
 
+  it('fails closed when READY chunks use a different embedding space', async () => {
+    const { documents, embeddings } = await readyStore();
+    const foreign = await documents.create({
+      filename: 'foreign.md',
+      mimeType: 'text/markdown',
+      sizeBytes: 8,
+      checksum: 'c'.repeat(64),
+      rawText: 'foreign',
+    });
+    await documents.update(foreign.id, { status: 'READY' });
+    await embeddings.replaceDocumentEmbeddings(foreign.id, 'other-embedding-768', dimensions, [
+      { ordinal: 0, content: 'foreign', metadata: {}, vector: unitVector(0) },
+    ]);
+
+    const retrieve = new RetrieveDocuments(
+      embeddings,
+      new EmbedQuestion(new ScriptedEmbeddingProvider(), config),
+      config,
+    );
+
+    await expect(retrieve.execute({ question: 'alpha?' })).rejects.toMatchObject({
+      code: 'EMBEDDING_SPACE_MISMATCH',
+    });
+  });
+
   it('returns empty results when no chunk clears the threshold', async () => {
     const { embeddings } = await readyStore();
     const retrieve = new RetrieveDocuments(

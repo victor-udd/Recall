@@ -10,6 +10,7 @@ import type {
   DocumentRepository,
   EmbeddingSearchInput,
   EmbeddingSearchMatch,
+  EmbeddingSpaceSummary,
   EmbeddingStore,
   ListDocumentsInput,
   NewChunkEmbedding,
@@ -175,6 +176,28 @@ export class InMemoryEmbeddingStore implements EmbeddingStore {
     return matches
       .sort((left, right) => right.similarity - left.similarity)
       .slice(0, input.topK);
+  }
+
+  async getEmbeddingSpaces(): Promise<EmbeddingSpaceSummary[]> {
+    const spaces = new Map<string, EmbeddingSpaceSummary>();
+
+    for (const [documentId, stored] of this.chunksByDocument) {
+      const document = await this.documents.findById(documentId);
+      if (!document || document.status !== 'READY' || stored.chunks.length === 0) {
+        continue;
+      }
+
+      const key = `${stored.model}\u0000${stored.dimensions}`;
+      const summary = spaces.get(key) ?? {
+        model: stored.model,
+        dimensions: stored.dimensions,
+        chunkCount: 0,
+      };
+      summary.chunkCount += stored.chunks.length;
+      spaces.set(key, summary);
+    }
+
+    return [...spaces.values()];
   }
 }
 

@@ -16,6 +16,7 @@ export type RetrievalErrorCode =
   | 'RETRIEVAL_PROVIDER_FAILED'
   | 'RETRIEVAL_TIMEOUT'
   | 'INVALID_EMBEDDING_DIMENSIONS'
+  | 'EMBEDDING_SPACE_MISMATCH'
   | 'RETRIEVAL_FAILED';
 
 export type AnswerErrorCode =

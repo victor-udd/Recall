@@ -19,6 +19,7 @@ export type {
 export type {
   EmbeddingSearchInput,
   EmbeddingSearchMatch,
+  EmbeddingSpaceSummary,
   EmbeddingStore,
   NewChunkEmbedding,
 } from './embeddingStore.js';

@@ -21,6 +21,7 @@ export const SAFE_RETRIEVAL_MESSAGES = {
   RETRIEVAL_PROVIDER_FAILED: 'Question embedding failed',
   RETRIEVAL_TIMEOUT: 'Question embedding timed out',
   INVALID_EMBEDDING_DIMENSIONS: 'Embedding provider returned an invalid vector',
+  EMBEDDING_SPACE_MISMATCH: 'Stored embeddings use a different provider; reprocess documents',
   RETRIEVAL_FAILED: 'Retrieval is temporarily unavailable',
 } as const;
 
