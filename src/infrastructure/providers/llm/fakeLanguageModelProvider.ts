@@ -3,7 +3,7 @@ import type {
   LanguageModelOutput,
   LanguageModelProvider,
   ProviderCallOptions,
-} from '../../../application/ports';
+} from '../../../application/ports/index.js';
 
 export type FakeLanguageModelMode = 'normal' | 'insufficient' | 'error';
 

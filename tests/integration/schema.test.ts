@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { createTestPrismaClient } from '../helpers/testDatabase';
+import { createTestPrismaClient } from '../helpers/testDatabase.js';
 
 const prisma = createTestPrismaClient();
 

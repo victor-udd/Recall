@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeEmbeddingProvider } from '../../src/infrastructure/providers/embeddings/fakeEmbeddingProvider';
-import { FakeLanguageModelProvider } from '../../src/infrastructure/providers/llm/fakeLanguageModelProvider';
+import { FakeEmbeddingProvider } from '../../src/infrastructure/providers/embeddings/fakeEmbeddingProvider.js';
+import { FakeLanguageModelProvider } from '../../src/infrastructure/providers/llm/fakeLanguageModelProvider.js';
 
 describe('FakeEmbeddingProvider', () => {
   it('returns deterministic 768-dimensional normalized vectors', async () => {

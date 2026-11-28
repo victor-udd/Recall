@@ -1,16 +1,16 @@
 import express, { type Express } from 'express';
 
-import type { Env } from './config/env';
-import type { AppLogger } from './logger';
-import type { EmbeddingProvider, LanguageModelProvider } from './application/ports';
+import type { Env } from './config/env.js';
+import type { AppLogger } from './logger.js';
+import type { EmbeddingProvider, LanguageModelProvider } from './application/ports/index.js';
 import {
   errorMiddleware,
   notFoundMiddleware,
-} from './http/middleware/error';
-import { requestLoggerMiddleware } from './http/middleware/logger';
-import { requestIdMiddleware } from './http/middleware/requestId';
-import { healthRouter } from './http/routes/health';
-import { openApiRouter } from './http/routes/openapi';
+} from './http/middleware/error.js';
+import { requestLoggerMiddleware } from './http/middleware/logger.js';
+import { requestIdMiddleware } from './http/middleware/requestId.js';
+import { healthRouter } from './http/routes/health.js';
+import { openApiRouter } from './http/routes/openapi.js';
 
 export interface AppDeps {
   config: Pick<Env, 'NODE_ENV' | 'HOST' | 'PORT' | 'LOG_LEVEL' | 'PROVIDER_MODE'>;

@@ -1,7 +1,7 @@
-import type { Env } from '../../config/env';
-import type { EmbeddingProvider, LanguageModelProvider } from '../../application/ports';
-import { FakeEmbeddingProvider } from './embeddings/fakeEmbeddingProvider';
-import { FakeLanguageModelProvider } from './llm/fakeLanguageModelProvider';
+import type { Env } from '../../config/env.js';
+import type { EmbeddingProvider, LanguageModelProvider } from '../../application/ports/index.js';
+import { FakeEmbeddingProvider } from './embeddings/fakeEmbeddingProvider.js';
+import { FakeLanguageModelProvider } from './llm/fakeLanguageModelProvider.js';
 
 export interface Providers {
   embeddingProvider: EmbeddingProvider;

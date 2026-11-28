@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PrismaDocumentRepository } from '../../src/infrastructure/repositories/prismaDocumentRepository';
-import { createTestPrismaClient } from '../helpers/testDatabase';
+import { PrismaDocumentRepository } from '../../src/infrastructure/repositories/prismaDocumentRepository.js';
+import { createTestPrismaClient } from '../helpers/testDatabase.js';
 
 const prisma = createTestPrismaClient();
 const repository = new PrismaDocumentRepository(prisma);

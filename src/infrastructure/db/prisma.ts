@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 
-import type { Env } from '../../config/env';
+import type { Env } from '../../config/env.js';
 
 export type RecallPrismaClient = PrismaClient;
 

@@ -1,6 +1,6 @@
 import pino, { type Logger } from 'pino';
 
-import type { Env } from './config/env';
+import type { Env } from './config/env.js';
 
 export type AppLogger = Logger;
 

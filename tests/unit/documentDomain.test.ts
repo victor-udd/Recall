@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DOCUMENT_STATUSES, isDocumentStatus } from '../../src/domain/document';
+import { DOCUMENT_STATUSES, isDocumentStatus } from '../../src/domain/document.js';
 
 describe('document status', () => {
   it('recognizes every declared status', () => {

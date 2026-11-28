@@ -1,4 +1,4 @@
-import type { DocumentRecord, DocumentStatus } from '../../domain/document';
+import type { DocumentRecord, DocumentStatus } from '../../domain/document.js';
 
 export interface CreateDocumentInput {
   filename: string;

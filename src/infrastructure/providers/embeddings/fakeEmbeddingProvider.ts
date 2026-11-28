@@ -2,7 +2,7 @@ import type {
   EmbeddingInput,
   EmbeddingProvider,
   ProviderCallOptions,
-} from '../../../application/ports';
+} from '../../../application/ports/index.js';
 
 function hashToken(token: string): number {
   let hash = 2_166_136_261;

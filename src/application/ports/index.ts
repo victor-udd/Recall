@@ -3,21 +3,21 @@ export type {
   EmbeddingInputKind,
   EmbeddingProvider,
   ProviderCallOptions,
-} from './embeddingProvider';
+} from './embeddingProvider.js';
 export type {
   LanguageModelInput,
   LanguageModelOutput,
   LanguageModelProvider,
-} from './languageModelProvider';
+} from './languageModelProvider.js';
 export type {
   CreateDocumentInput,
   DocumentRepository,
   ListDocumentsInput,
   UpdateDocumentInput,
-} from './documentRepository';
+} from './documentRepository.js';
 export type {
   EmbeddingSearchInput,
   EmbeddingSearchMatch,
   EmbeddingStore,
   NewChunkEmbedding,
-} from './embeddingStore';
+} from './embeddingStore.js';

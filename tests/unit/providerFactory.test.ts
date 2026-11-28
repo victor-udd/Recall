@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseEnv } from '../../src/config/env';
-import { createProviders } from '../../src/infrastructure/providers';
+import { parseEnv } from '../../src/config/env.js';
+import { createProviders } from '../../src/infrastructure/providers/index.js';
 
 describe('createProviders', () => {
   it('creates fake providers without credentials', () => {

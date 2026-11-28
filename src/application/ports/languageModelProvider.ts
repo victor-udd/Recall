@@ -1,4 +1,4 @@
-import type { ProviderCallOptions } from './embeddingProvider';
+import type { ProviderCallOptions } from './embeddingProvider.js';
 
 export interface LanguageModelInput {
   system: string;

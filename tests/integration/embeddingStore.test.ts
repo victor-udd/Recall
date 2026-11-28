@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PrismaDocumentRepository } from '../../src/infrastructure/repositories/prismaDocumentRepository';
-import { PrismaEmbeddingStore } from '../../src/infrastructure/repositories/prismaEmbeddingStore';
-import { createTestPrismaClient } from '../helpers/testDatabase';
+import { PrismaDocumentRepository } from '../../src/infrastructure/repositories/prismaDocumentRepository.js';
+import { PrismaEmbeddingStore } from '../../src/infrastructure/repositories/prismaEmbeddingStore.js';
+import { createTestPrismaClient } from '../helpers/testDatabase.js';
 
 const prisma = createTestPrismaClient();
 const documents = new PrismaDocumentRepository(prisma);

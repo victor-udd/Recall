@@ -6,7 +6,7 @@ import type {
   EmbeddingSearchMatch,
   EmbeddingStore,
   NewChunkEmbedding,
-} from '../../application/ports';
+} from '../../application/ports/index.js';
 
 interface RawSearchRow {
   chunkId: string;

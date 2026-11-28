@@ -1,11 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import type { DocumentRecord } from '../../domain/document';
+import type { DocumentRecord } from '../../domain/document.js';
 import type {
   CreateDocumentInput,
   DocumentRepository,
   ListDocumentsInput,
   UpdateDocumentInput,
-} from '../../application/ports';
+} from '../../application/ports/index.js';
 
 type PrismaDocument = Prisma.DocumentGetPayload<{}>;
 

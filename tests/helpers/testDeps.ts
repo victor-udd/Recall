@@ -1,7 +1,7 @@
-import type { AppDeps } from '../../src/app';
-import { parseEnv, type Env } from '../../src/config/env';
-import { createLogger } from '../../src/logger';
-import { createProviders } from '../../src/infrastructure/providers';
+import type { AppDeps } from '../../src/app.js';
+import { parseEnv, type Env } from '../../src/config/env.js';
+import { createLogger } from '../../src/logger.js';
+import { createProviders } from '../../src/infrastructure/providers/index.js';
 
 export interface TestDeps extends AppDeps {
   env: Env;

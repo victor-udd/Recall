@@ -1,8 +1,8 @@
 import type { Document as PrismaDocument } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { toDocumentRecord } from '../../src/infrastructure/repositories/prismaDocumentRepository';
-import { toVectorLiteral } from '../../src/infrastructure/repositories/prismaEmbeddingStore';
+import { toDocumentRecord } from '../../src/infrastructure/repositories/prismaDocumentRepository.js';
+import { toVectorLiteral } from '../../src/infrastructure/repositories/prismaEmbeddingStore.js';
 
 describe('toDocumentRecord', () => {
   it('maps Prisma rows into domain records', () => {

@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 
-import { createApp } from './app';
-import { parseEnv } from './config/env';
-import { createLogger } from './logger';
-import { createProviders } from './infrastructure/providers';
+import { createApp } from './app.js';
+import { parseEnv } from './config/env.js';
+import { createLogger } from './logger.js';
+import { createProviders } from './infrastructure/providers/index.js';
 
 type ProcessWithLoadEnvFile = NodeJS.Process & {
   loadEnvFile?: (path: string) => void;
