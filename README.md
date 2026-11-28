@@ -39,7 +39,7 @@ curl -X POST http://127.0.0.1:3000/documents/DOCUMENT_ID/retry
 
 Identical uploads are deduplicated by checksum. If a duplicate is inserted concurrently, the database's unique checksum constraint is the final authority. The retried document reuses the same ID and replaces chunks and embeddings atomically, so retries and repeated processing do not create duplicates. Conditional status updates prevent two workers from claiming the same document.
 
-PDF files, `/ask`, answer generation, Gemini answer calls, authentication, and background queues are deliberately out of scope.
+PDF files, authentication, and background queues are deliberately out of scope.
 
 ### Chunking
 
@@ -145,6 +145,39 @@ Methodology:
 
 Limitations: the corpus is small and synthetic; fake embeddings are lexical bag-of-words vectors, not semantic embeddings; common stop words can create spurious similarity, so unanswerable examples avoid them; metrics depend on the chosen threshold and chunk size. The evaluation measures retrieval only, not answer quality or citations.
 
+## Answer generation (M4)
+
+Ask a question and receive a citation-backed answer:
+
+```bash
+curl -X POST http://127.0.0.1:3000/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What does Recall store?","topK":5}'
+```
+
+The request body accepts the same `question` and `topK` rules as `POST /retrieve`; unknown fields are rejected with `400`.
+
+When retrieval finds no chunk above the similarity threshold, the API skips the language model entirely and returns:
+
+```json
+{
+  "question": "What does Recall store?",
+  "sufficientContext": false,
+  "answer": null,
+  "citations": []
+}
+```
+
+When context is sufficient, the response contains a non-null `answer` and citations whose `chunkId`, `documentId`, `filename`, and `ordinal` exactly match retrieved chunks. Structured provider output is parsed and validated before it is returned. Missing, empty, malformed, schema-invalid, or non-member-citation output is retried within configured bounds and then returned as a safe `422`. Retrieval/storage failures return `503`; invalid requests return `400`.
+
+Citation validation is referential-integrity validation only. It proves that a citation points at a retrieved chunk; it does **not** prove that the answer text is factually entailed by that chunk.
+
+Generation uses one overall deadline covering all attempts and backoff waits. If a caller supplies an explicit `AbortSignal`, that signal takes precedence and no competing timeout is started. SDK retries are disabled so application-level retries remain the only retry mechanism.
+
+Automated tests and CI use deterministic fake language models and make no Gemini calls. Answer-quality evaluation cases are fake-provider-backed; a live Gemini quality evaluation is opt-in and is never part of the default test suite. Do not claim real Gemini answer quality was evaluated unless that opt-in evaluation was actually run.
+
+Rate limiting is not distributed. `APP_RATE_LIMIT_PER_MINUTE` is local configuration only, and any in-memory limiter is single-process: it is not shared across multiple instances, containers, or workers. Do not rely on it as a global abuse-control boundary.
+
 ## Local database
 
 The local database runs in Docker using `pgvector/pgvector:pg16`.
@@ -181,7 +214,8 @@ Copy `.env.example` to `.env` to override local settings.
 ## Known limitations
 
 - Fake embeddings are deterministic lexical vectors, not semantic embeddings.
-- Retrieval is synchronous and does not generate answers, citations, or `/ask` responses.
+- Retrieval and `/ask` are synchronous; there are no background answer jobs.
 - Only `READY` documents are searchable; failed or pending documents return no chunks.
 - The fake provider includes stop words; a live provider should replace this before production use.
-- No authentication, rate limiting, PDF support, Gemini integration, or background queues are implemented.
+- Citation validation checks membership in retrieved chunks, not factual entailment.
+- No authentication, distributed rate limiting, PDF support, or background queues are implemented.
