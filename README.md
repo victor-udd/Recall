@@ -39,7 +39,7 @@ curl -X POST http://127.0.0.1:3000/documents/DOCUMENT_ID/retry
 
 Identical uploads are deduplicated by checksum. If a duplicate is inserted concurrently, the database's unique checksum constraint is the final authority. The retried document reuses the same ID and replaces chunks and embeddings atomically, so retries and repeated processing do not create duplicates. Conditional status updates prevent two workers from claiming the same document.
 
-PDF files, retrieval, `/ask`, answer generation, Gemini calls, authentication, and background queues are deliberately out of scope.
+PDF files, `/ask`, answer generation, Gemini answer calls, authentication, and background queues are deliberately out of scope.
 
 ### Chunking
 
@@ -49,9 +49,101 @@ The deterministic chunker targets 500 approximate tokens with 75-token overlap. 
 
 ### Embeddings
 
-M2 uses a deterministic fake embedding provider with exactly 768 dimensions. It makes no network calls and requires no credentials. Vectors are validated for length and finite values before parameterized pgvector writes. Provider calls are batched (`EMBEDDING_BATCH_SIZE`, default 16) and bounded by `PROVIDER_TIMEOUT_MS` (default 10 seconds). Provider errors are stored and returned using safe messages only; stack traces, keys, and infrastructure details are never exposed through API responses.
+M2 and M3 use the same deterministic fake embedding provider with exactly 768 dimensions. It makes no network calls and requires no credentials. Documents and questions both use the provider's `embed` method with their respective `kind` values; questions are trimmed before embedding, while document chunks retain their stored text and heading title. Vectors are validated for length and finite values before parameterized pgvector writes. Provider calls are batched during ingestion (`EMBEDDING_BATCH_SIZE`, default 16) and bounded by `PROVIDER_TIMEOUT_MS` (default 10 seconds). Provider errors are stored and returned using safe messages only; stack traces, keys, and infrastructure details are never exposed through API responses.
 
 Full endpoint documentation is available at `GET /openapi.json`.
+
+## Retrieval engine (M3)
+
+Retrieve relevant context for a question:
+
+```bash
+curl -X POST http://127.0.0.1:3000/retrieve \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What does Recall store?","topK":5}'
+```
+
+The request body accepts a non-empty `question` of at most 2,000 characters and an optional integer `topK` from 1 to 10. Unknown fields are rejected.
+
+Example response:
+
+```json
+{
+  "question": "What does Recall store?",
+  "sufficientContext": true,
+  "resultCount": 1,
+  "results": [
+    {
+      "chunkId": "…",
+      "documentId": "…",
+      "filename": "notes.md",
+      "ordinal": 0,
+      "content": "Recall stores documents and chunks in PostgreSQL.",
+      "metadata": {
+        "index": 0,
+        "charStart": 0,
+        "charEnd": 52,
+        "lineStart": 1,
+        "lineEnd": 1,
+        "headingPath": [],
+        "approxTokens": 8
+      },
+      "similarity": 0.42
+    }
+  ],
+  "topK": 5,
+  "similarityThreshold": 0.12
+}
+```
+
+`POST /retrieve` returns chunks only; it never generates or returns an answer. `sufficientContext` is `true` only when at least one chunk clears the similarity threshold. When nothing qualifies, `results` is empty and the endpoint does not fill `topK` with unrelated chunks.
+
+### Architecture
+
+- `EmbedQuestion` validates the question, calls the injected `EmbeddingProvider` with `kind: 'query'`, enforces the 768-dimension contract, and converts provider failures/timeouts into safe domain errors.
+- `RetrieveDocuments` validates `topK`, applies the configured threshold, ranks matches, and returns source references and metadata. It has no Express, Prisma, or Gemini SDK dependency.
+- `PrismaEmbeddingStore.search` keeps DB-specific SQL in infrastructure. It uses parameterized SQL with `1 - (vector <=> query)` as cosine similarity, orders by cosine distance ascending (`<=>`), filters `READY` documents by status, requires the same embedding model and dimensions, and relies on cascading deletes for removed documents/chunks.
+- `retrieveRouter` is thin: Zod validates the request and the use case is injected through `createApp` using the existing DI pattern. Request IDs, structured logs, and error middleware are unchanged.
+
+### Similarity and configuration
+
+pgvector's `<=>` operator returns cosine **distance**, where smaller is better. Recall reports cosine **similarity** as `1 - distance`, where larger is better. The SQL filter is `similarity >= MIN_SIMILARITY` and the SQL ordering is `distance ASC`, so the threshold direction matches the ranking.
+
+`TOP_K` defaults to 5 and is capped at 10. `MIN_SIMILARITY` defaults to `0.12` and accepts values from 0 to 1. The default is based on the deterministic fake provider's measured eval scores: known-relevant pairs score roughly 0.12–0.63, while unrelated pairs with distinctive vocabulary score 0. The threshold preserves all annotated positives while rejecting zero-overlap chunks. Live embedding models use different score distributions, so the threshold must be recalibrated when Gemini embeddings are introduced; it is intentionally configurable rather than hard-coded.
+
+Configuration is validated in `parseEnv` and again by `validateRetrievalConfig` in the use-case constructor. Invalid values fail fast instead of being silently clamped.
+
+### Performance
+
+- Retrieval performs one parameterized vector query; there is no second lookup for document metadata.
+- The existing `Embedding_vector_hnsw_idx` uses `vector_cosine_ops`, matching the query operator.
+- `topK` bounds the returned rows and JSON size; the default server JSON body limit is 64 KB.
+- Prisma's existing pg adapter pool is reused, and the server disconnects it during graceful shutdown.
+- No Redis, external vector database, or new index was introduced. No additional tuning was needed at the current synthetic corpus size.
+
+## Retrieval evaluation
+
+`evals/retrieval-v1.json` is a synthetic dataset for M3 retrieval quality. Version 1.1 preserves all ten original v1.0 examples and adds five answerable questions plus five unanswerable questions. It also records explicit evaluation config. The eval uses 20-token chunks with 4-token overlap because the synthetic documents are short; the production default remains 500/75. This makes chunk-level ranking observable without rewriting the dataset into artificially long documents.
+
+Run the evaluation against the real PostgreSQL/pgvector database:
+
+```bash
+npm run eval:retrieval
+```
+
+The script ingests the synthetic documents through `POST /documents`, asks every question through `POST /retrieve`, cleans up its own `eval-retrieval-v1-` documents, and reruns the entire pipeline to verify repeatability. It uses deterministic fake embeddings and makes no Gemini calls.
+
+Methodology:
+
+- **Relevance** is judged at the annotated source-document level: a returned chunk is relevant if it belongs to a document listed in `relevantSources`. Excerpts and heading paths are human-readable evidence; they are not exact-match keys because chunk boundaries can split an excerpt.
+- **Recall@K** is the fraction of annotated source documents found in the top K results.
+- **Precision@K** is the fraction of returned chunks that belong to an annotated source document.
+- **MRR** is the reciprocal of the rank of the first relevant chunk, averaged over answerable questions.
+- **Sufficient-context accuracy** checks that answerable questions return context and unanswerable questions return none.
+- **False-positive rate** is the fraction of unanswerable questions that returned at least one chunk.
+- **Repeatability** compares ordered logical document IDs, chunk ordinals, and rounded similarities across two complete runs.
+
+Limitations: the corpus is small and synthetic; fake embeddings are lexical bag-of-words vectors, not semantic embeddings; common stop words can create spurious similarity, so unanswerable examples avoid them; metrics depend on the chosen threshold and chunk size. The evaluation measures retrieval only, not answer quality or citations.
 
 ## Local database
 
@@ -71,10 +163,6 @@ The initial migration enables the `vector` extension, creates `Document`, `Chunk
 
 Use `npm run db:down` to stop the database container.
 
-## Retrieval evaluation dataset
-
-`evals/retrieval-v1.json` contains ten synthetic question/relevant-source examples for future M3 retrieval evaluation. It is data only; M2 does not implement retrieval or answer generation.
-
 ## Checks
 
 ```bash
@@ -82,9 +170,18 @@ npm run typecheck
 npm test
 npm run test:unit
 npm run test:integration
+npm run eval:retrieval
 npm audit --audit-level=high
 ```
 
-Database integration tests require the pgvector container to be running and migrations to have been applied. They use fake providers only and make no Gemini API calls. Vitest runs test files serially so separate Prisma pools do not contend for the shared local database.
+Database integration tests and the evaluation script require the pgvector container to be running and migrations to have been applied. They use fake providers only and make no Gemini API calls. Vitest runs test files serially so separate Prisma pools do not contend for the shared local database.
 
 Copy `.env.example` to `.env` to override local settings.
+
+## Known limitations
+
+- Fake embeddings are deterministic lexical vectors, not semantic embeddings.
+- Retrieval is synchronous and does not generate answers, citations, or `/ask` responses.
+- Only `READY` documents are searchable; failed or pending documents return no chunks.
+- The fake provider includes stop words; a live provider should replace this before production use.
+- No authentication, rate limiting, PDF support, Gemini integration, or background queues are implemented.
