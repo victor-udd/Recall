@@ -1,7 +1,9 @@
 import type { Env } from '../../config/env.js';
 import type { EmbeddingProvider, LanguageModelProvider } from '../../application/ports/index.js';
 import { FakeEmbeddingProvider } from './embeddings/fakeEmbeddingProvider.js';
+import { GeminiEmbeddingProvider } from './embeddings/geminiEmbeddingProvider.js';
 import { FakeLanguageModelProvider } from './llm/fakeLanguageModelProvider.js';
+import { GeminiLanguageModelProvider } from './llm/geminiLanguageModelProvider.js';
 
 export interface Providers {
   embeddingProvider: EmbeddingProvider;
@@ -16,5 +18,12 @@ export function createProviders(env: Env): Providers {
     };
   }
 
-  throw new Error('Gemini adapters are introduced in M4. Use PROVIDER_MODE=fake for now.');
+  if (!env.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY is required when PROVIDER_MODE=gemini');
+  }
+
+  return {
+    embeddingProvider: new GeminiEmbeddingProvider({ apiKey: env.GEMINI_API_KEY }),
+    languageModelProvider: new GeminiLanguageModelProvider({ apiKey: env.GEMINI_API_KEY }),
+  };
 }
