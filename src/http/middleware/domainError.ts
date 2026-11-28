@@ -5,6 +5,7 @@ import {
   type DocumentContentErrorCode,
 } from '../../domain/documentContent.js';
 import {
+  AnswerGenerationError,
   DocumentNotFoundError,
   DocumentProcessingFailure,
   DocumentStatusConflictError,
@@ -70,6 +71,12 @@ export function domainErrorMiddleware(
     } else {
       next(new HttpError(422, error.code, error.message));
     }
+    return;
+  }
+
+  if (error instanceof AnswerGenerationError) {
+    const statusCode = error.code === 'ANSWER_RETRIEVAL_UNAVAILABLE' ? 503 : 422;
+    next(new HttpError(statusCode, error.code, error.message));
     return;
   }
 

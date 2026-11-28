@@ -26,7 +26,7 @@ export class EmbedQuestion {
     this.config = validateRetrievalConfig(config);
   }
 
-  async execute(question: string): Promise<EmbeddedQuestion> {
+  async execute(question: string, opts: { signal?: AbortSignal } = {}): Promise<EmbeddedQuestion> {
     if (typeof question !== 'string') {
       throw new RetrievalError('INVALID_QUESTION', SAFE_RETRIEVAL_MESSAGES.INVALID_QUESTION);
     }
@@ -45,7 +45,7 @@ export class EmbedQuestion {
       );
     }
 
-    const signal = AbortSignal.timeout(this.config.timeoutMs);
+    const signal = opts.signal ?? AbortSignal.timeout(this.config.timeoutMs);
     let vectors: number[][];
     try {
       vectors = await this.provider.embed([{ text: normalized, kind: 'query' }], { signal });

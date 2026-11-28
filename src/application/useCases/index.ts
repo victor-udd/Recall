@@ -20,6 +20,13 @@ export {
   type RetrieveDocumentsInput,
 } from './retrieveDocuments.js';
 export {
+  GenerateAnswer,
+  type GenerateAnswerConfig,
+  type GenerateAnswerInput,
+  type GenerateAnswerOptions,
+  type RetrieveForAnswer,
+} from './generateAnswer.js';
+export {
   validateRetrievalConfig,
   type RetrievalConfig,
 } from './retrievalConfig.js';

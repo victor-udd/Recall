@@ -20,13 +20,16 @@ export class RetrieveDocuments {
     this.config = validateRetrievalConfig(config);
   }
 
-  async execute(input: RetrieveDocumentsInput): Promise<RetrievalResult> {
+  async execute(
+    input: RetrieveDocumentsInput,
+    opts: { signal?: AbortSignal } = {},
+  ): Promise<RetrievalResult> {
     const topK = input.topK ?? this.config.topK;
     if (!Number.isInteger(topK) || topK < 1 || topK > MAX_TOP_K) {
       throw new RetrievalError('INVALID_TOP_K', SAFE_RETRIEVAL_MESSAGES.INVALID_TOP_K);
     }
 
-    const embedded = await this.embedQuestion.execute(input.question);
+    const embedded = await this.embedQuestion.execute(input.question, { signal: opts.signal });
 
     let matches: EmbeddingSearchMatch[];
     try {

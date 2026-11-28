@@ -18,7 +18,13 @@ export type RetrievalErrorCode =
   | 'INVALID_EMBEDDING_DIMENSIONS'
   | 'RETRIEVAL_FAILED';
 
-export type RecallErrorCode = DocumentErrorCode | RetrievalErrorCode;
+export type AnswerErrorCode =
+  | 'ANSWER_GENERATION_FAILED'
+  | 'INVALID_GENERATED_ANSWER'
+  | 'ANSWER_TIMEOUT'
+  | 'ANSWER_RETRIEVAL_UNAVAILABLE';
+
+export type RecallErrorCode = DocumentErrorCode | RetrievalErrorCode | AnswerErrorCode;
 
 export class RecallDomainError extends Error {
   constructor(
@@ -83,5 +89,14 @@ export class RetrievalError extends RecallDomainError {
   ) {
     super(code, message);
     this.name = 'RetrievalError';
+  }
+}
+
+export class AnswerGenerationError extends RecallDomainError {
+  declare readonly code: AnswerErrorCode;
+
+  constructor(code: AnswerErrorCode, message: string) {
+    super(code, message);
+    this.name = 'AnswerGenerationError';
   }
 }
