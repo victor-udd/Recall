@@ -142,6 +142,49 @@ export const openApiSpec = {
         },
       },
     },
+    '/ask': {
+      post: {
+        operationId: 'askQuestion',
+        summary: 'Retrieve context and return a grounded answer with citations',
+        description:
+          'Validates the question, retrieves context with the configured embedding provider, skips generation when context is insufficient, and validates structured provider output before responding. Citation validation only checks that references belong to retrieved chunks; it does not prove factual grounding.',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['question'],
+                properties: {
+                  question: {
+                    type: 'string',
+                    minLength: 1,
+                    maxLength: 2000,
+                    description: 'Question to answer from stored documents',
+                  },
+                  topK: {
+                    type: 'integer',
+                    minimum: 1,
+                    maximum: 10,
+                    description: 'Maximum number of chunks to retrieve; overrides the configured default',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Answer result, including the insufficient-context case',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/AskResponse' } } },
+          },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '422': { $ref: '#/components/responses/AnswerGenerationFailed' },
+          '503': { $ref: '#/components/responses/RetrievalUnavailable' },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -232,6 +275,31 @@ export const openApiSpec = {
           similarityThreshold: { type: 'number', minimum: 0, maximum: 1 },
         },
       },
+      AnswerCitation: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['chunkId', 'documentId', 'filename', 'ordinal'],
+        properties: {
+          chunkId: { type: 'string' },
+          documentId: { type: 'string' },
+          filename: { type: 'string' },
+          ordinal: { type: 'integer', minimum: 0 },
+        },
+      },
+      AskResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['question', 'sufficientContext', 'answer', 'citations'],
+        properties: {
+          question: { type: 'string' },
+          sufficientContext: { type: 'boolean' },
+          answer: { type: ['string', 'null'] },
+          citations: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/AnswerCitation' },
+          },
+        },
+      },
       ErrorResponse: {
         type: 'object',
         additionalProperties: false,
@@ -282,6 +350,10 @@ export const openApiSpec = {
       },
       RetrievalUnavailable: {
         description: 'Retrieval storage is temporarily unavailable',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } },
+      },
+      AnswerGenerationFailed: {
+        description: 'Answer generation failed or produced invalid output',
         content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } },
       },
     },

@@ -12,6 +12,7 @@ import type { ChunkingService } from './application/services/chunker.js';
 import { ApproximateChunker } from './application/services/chunker.js';
 import {
   EmbedQuestion,
+  GenerateAnswer,
   ProcessDocument,
   RetrieveDocuments,
   UploadDocument,
@@ -23,6 +24,7 @@ import {
 import { domainErrorMiddleware } from './http/middleware/domainError.js';
 import { requestLoggerMiddleware } from './http/middleware/logger.js';
 import { requestIdMiddleware } from './http/middleware/requestId.js';
+import { askRouter } from './http/routes/ask.js';
 import { documentsRouter } from './http/routes/documents.js';
 import { healthRouter } from './http/routes/health.js';
 import { openApiRouter } from './http/routes/openapi.js';
@@ -41,6 +43,9 @@ export interface AppDeps {
     | 'CHUNK_OVERLAP_TOKENS'
     | 'EMBEDDING_BATCH_SIZE'
     | 'PROVIDER_TIMEOUT_MS'
+    | 'PROVIDER_MAX_RETRIES'
+    | 'RETRY_BASE_DELAY_MS'
+    | 'LLM_MAX_OUTPUT_TOKENS'
     | 'EMBEDDING_DIMENSIONS'
     | 'TOP_K'
     | 'MIN_SIMILARITY'
@@ -89,6 +94,12 @@ export function createApp(deps: AppDeps): Express {
     embedQuestion,
     retrievalConfig,
   );
+  const generateAnswer = new GenerateAnswer(retrieveDocuments, deps.languageModelProvider, {
+    maxOutputTokens: deps.config.LLM_MAX_OUTPUT_TOKENS,
+    maxRetries: deps.config.PROVIDER_MAX_RETRIES,
+    retryBaseDelayMs: deps.config.RETRY_BASE_DELAY_MS,
+    timeoutMs: deps.config.PROVIDER_TIMEOUT_MS,
+  });
 
   app.disable('x-powered-by');
   app.use(requestIdMiddleware);
@@ -105,6 +116,7 @@ export function createApp(deps: AppDeps): Express {
     }),
   );
   app.use(retrieveRouter({ retrieve: retrieveDocuments }));
+  app.use(askRouter({ generate: generateAnswer }));
 
   app.use(notFoundMiddleware);
   app.use(domainErrorMiddleware);
