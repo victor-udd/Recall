@@ -1,5 +1,9 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import type { DocumentRecord } from '../../domain/document.js';
+import {
+  DocumentStatusConflictError,
+  DuplicateDocumentChecksumError,
+} from '../../domain/errors.js';
 import type {
   CreateDocumentInput,
   DocumentRepository,
@@ -8,6 +12,10 @@ import type {
 } from '../../application/ports/index.js';
 
 type PrismaDocument = Prisma.DocumentGetPayload<{}>;
+
+function isChecksumConflict(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'P2002';
+}
 
 export function toDocumentRecord(row: PrismaDocument): DocumentRecord {
   return {
@@ -31,8 +39,15 @@ export class PrismaDocumentRepository implements DocumentRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async create(input: CreateDocumentInput): Promise<DocumentRecord> {
-    const row = await this.prisma.document.create({ data: input });
-    return toDocumentRecord(row);
+    try {
+      const row = await this.prisma.document.create({ data: input });
+      return toDocumentRecord(row);
+    } catch (error) {
+      if (isChecksumConflict(error)) {
+        throw new DuplicateDocumentChecksumError();
+      }
+      throw error;
+    }
   }
 
   async findById(id: string): Promise<DocumentRecord | null> {
@@ -56,7 +71,25 @@ export class PrismaDocumentRepository implements DocumentRepository {
   }
 
   async update(id: string, input: UpdateDocumentInput): Promise<DocumentRecord> {
-    const row = await this.prisma.document.update({ where: { id }, data: input });
+    const { expectedStatus, ...data } = input;
+
+    if (expectedStatus === undefined) {
+      const row = await this.prisma.document.update({ where: { id }, data });
+      return toDocumentRecord(row);
+    }
+
+    const row = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.document.updateMany({
+        where: { id, status: expectedStatus },
+        data,
+      });
+      if (result.count === 0) {
+        throw new DocumentStatusConflictError();
+      }
+
+      return tx.document.findUniqueOrThrow({ where: { id } });
+    });
+
     return toDocumentRecord(row);
   }
 

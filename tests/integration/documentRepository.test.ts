@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  DocumentStatusConflictError,
+  DuplicateDocumentChecksumError,
+} from '../../src/domain/errors.js';
 import { PrismaDocumentRepository } from '../../src/infrastructure/repositories/prismaDocumentRepository.js';
 import { createTestPrismaClient } from '../helpers/testDatabase.js';
 
@@ -56,10 +60,25 @@ describe('PrismaDocumentRepository', () => {
     expect(await repository.delete(second.id)).toBe(false);
   });
 
-  it('enforces unique checksums', async () => {
+  it('enforces unique checksums with a domain error', async () => {
     const filename = `${prefix}duplicate.txt`;
     await insert(filename);
 
-    await expect(insert(filename)).rejects.toMatchObject({ code: 'P2002' });
+    await expect(insert(filename)).rejects.toBeInstanceOf(DuplicateDocumentChecksumError);
+  });
+
+  it('updates only when the expected status still matches', async () => {
+    const document = await insert(`${prefix}conditional.txt`);
+
+    const updated = await repository.update(document.id, {
+      status: 'PROCESSING',
+      expectedStatus: 'PENDING',
+    });
+    expect(updated.status).toBe('PROCESSING');
+
+    await expect(
+      repository.update(document.id, { status: 'READY', expectedStatus: 'PENDING' }),
+    ).rejects.toBeInstanceOf(DocumentStatusConflictError);
+    expect((await repository.findById(document.id))?.status).toBe('PROCESSING');
   });
 });
