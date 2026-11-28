@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "purpose": "Synthetic evaluation set for M3 retrieval quality; Recall M2 does not implement retrieval.",
+  "documents": [
+    {
+      "id": "doc-onboarding",
+      "title": "Employee onboarding handbook",
+      "content": "# Onboarding\n\n## First week\n\nNew engineers receive their laptop and accounts on day one.\n\n## Access requests\n\nThe hiring manager approves production access after security training is complete. Access expires automatically after ninety days if it is not renewed."
+    },
+    {
+      "id": "doc-incident",
+      "title": "Incident response playbook",
+      "content": "# Incident response\n\n## Severity levels\n\nA Sev-1 incident pages the on-call team immediately. A Sev-2 incident is acknowledged within one hour during business hours.\n\n## Postmortems\n\nEvery Sev-1 and customer-impacting Sev-2 incident requires a written postmortem within five business days."
+    },
+    {
+      "id": "doc-billing",
+      "title": "Customer billing policy",
+      "content": "# Billing\n\n## Invoices\n\nInvoices are issued on the first business day of each month and are due within thirty days.\n\n## Refunds\n\nApproved refunds appear on the original payment method within five to ten business days. Annual plans are refunded prorated only when required by law."
+    },
+    {
+      "id": "doc-api",
+      "title": "Internal API guidelines",
+      "content": "# API guidelines\n\n## Rate limits\n\nClients that receive HTTP 429 should respect the Retry-After header and use exponential backoff.\n\n## Error codes\n\nValidation errors use HTTP 422 and include a machine-readable error code. Internal errors never include stack traces in the response body."
+    },
+    {
+      "id": "doc-data",
+      "title": "Data retention standard",
+      "content": "# Data retention\n\n## Backups\n\nNightly database backups are retained for fourteen days. Restore drills run monthly.\n\n## Deletion requests\n\nVerified customer deletion requests are completed within thirty days. Audit logs are retained for one year for security investigations."
+    }
+  ],
+  "examples": [
+    {
+      "id": "q01",
+      "question": "Who approves production access for a new engineer?",
+      "relevantSources": [
+        {
+          "documentId": "doc-onboarding",
+          "headingPath": ["Onboarding", "Access requests"],
+          "excerpt": "The hiring manager approves production access after security training is complete."
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "How long does production access last if nobody renews it?",
+      "relevantSources": [
+        {
+          "documentId": "doc-onboarding",
+          "headingPath": ["Onboarding", "Access requests"],
+          "excerpt": "Access expires automatically after ninety days if it is not renewed."
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "When does a Sev-1 incident page the on-call team?",
+      "relevantSources": [
+        {
+          "documentId": "doc-incident",
+          "headingPath": ["Incident response", "Severity levels"],
+          "excerpt": "A Sev-1 incident pages the on-call team immediately."
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "Which incidents need a written postmortem?",
+      "relevantSources": [
+        {
+          "documentId": "doc-incident",
+          "headingPath": ["Incident response", "Postmortems"],
+          "excerpt": "Every Sev-1 and customer-impacting Sev-2 incident requires a written postmortem within five business days."
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "When are customer invoices issued and due?",
+      "relevantSources": [
+        {
+          "documentId": "doc-billing",
+          "headingPath": ["Billing", "Invoices"],
+          "excerpt": "Invoices are issued on the first business day of each month and are due within thirty days."
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "How long does an approved refund take to appear?",
+      "relevantSources": [
+        {
+          "documentId": "doc-billing",
+          "headingPath": ["Billing", "Refunds"],
+          "excerpt": "Approved refunds appear on the original payment method within five to ten business days."
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "What should a client do after receiving HTTP 429?",
+      "relevantSources": [
+        {
+          "documentId": "doc-api",
+          "headingPath": ["API guidelines", "Rate limits"],
+          "excerpt": "Clients that receive HTTP 429 should respect the Retry-After header and use exponential backoff."
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "Do internal API error responses expose stack traces?",
+      "relevantSources": [
+        {
+          "documentId": "doc-api",
+          "headingPath": ["API guidelines", "Error codes"],
+          "excerpt": "Internal errors never include stack traces in the response body."
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "How long are nightly database backups kept?",
+      "relevantSources": [
+        {
+          "documentId": "doc-data",
+          "headingPath": ["Data retention", "Backups"],
+          "excerpt": "Nightly database backups are retained for fourteen days."
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "How long are audit logs retained for security investigations?",
+      "relevantSources": [
+        {
+          "documentId": "doc-data",
+          "headingPath": ["Data retention", "Deletion requests"],
+          "excerpt": "Audit logs are retained for one year for security investigations."
+        }
+      ]
+    }
+  ]
+}
