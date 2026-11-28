@@ -10,7 +10,12 @@ import type {
 } from './application/ports/index.js';
 import type { ChunkingService } from './application/services/chunker.js';
 import { ApproximateChunker } from './application/services/chunker.js';
-import { ProcessDocument, UploadDocument } from './application/useCases/index.js';
+import {
+  EmbedQuestion,
+  ProcessDocument,
+  RetrieveDocuments,
+  UploadDocument,
+} from './application/useCases/index.js';
 import {
   errorMiddleware,
   notFoundMiddleware,
@@ -21,6 +26,7 @@ import { requestIdMiddleware } from './http/middleware/requestId.js';
 import { documentsRouter } from './http/routes/documents.js';
 import { healthRouter } from './http/routes/health.js';
 import { openApiRouter } from './http/routes/openapi.js';
+import { retrieveRouter } from './http/routes/retrieve.js';
 
 export interface AppDeps {
   config: Pick<
@@ -36,6 +42,8 @@ export interface AppDeps {
     | 'EMBEDDING_BATCH_SIZE'
     | 'PROVIDER_TIMEOUT_MS'
     | 'EMBEDDING_DIMENSIONS'
+    | 'TOP_K'
+    | 'MIN_SIMILARITY'
   >;
   logger: AppLogger;
   embeddingProvider: EmbeddingProvider;
@@ -69,6 +77,18 @@ export function createApp(deps: AppDeps): Express {
     processDocument,
     deps.config.MAX_UPLOAD_BYTES,
   );
+  const retrievalConfig = {
+    topK: deps.config.TOP_K,
+    minSimilarity: deps.config.MIN_SIMILARITY,
+    expectedDimensions: deps.config.EMBEDDING_DIMENSIONS,
+    timeoutMs: deps.config.PROVIDER_TIMEOUT_MS,
+  };
+  const embedQuestion = new EmbedQuestion(deps.embeddingProvider, retrievalConfig);
+  const retrieveDocuments = new RetrieveDocuments(
+    deps.embeddingStore,
+    embedQuestion,
+    retrievalConfig,
+  );
 
   app.disable('x-powered-by');
   app.use(requestIdMiddleware);
@@ -84,6 +104,7 @@ export function createApp(deps: AppDeps): Express {
       process: processDocument,
     }),
   );
+  app.use(retrieveRouter({ retrieve: retrieveDocuments }));
 
   app.use(notFoundMiddleware);
   app.use(domainErrorMiddleware);

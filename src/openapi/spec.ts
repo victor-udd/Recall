@@ -99,6 +99,49 @@ export const openApiSpec = {
         },
       },
     },
+    '/retrieve': {
+      post: {
+        operationId: 'retrieveDocuments',
+        summary: 'Retrieve relevant document chunks for a question',
+        description:
+          'Embeds the question with the same fake provider used for documents, searches READY chunks with pgvector cosine similarity, and applies the configured threshold. This endpoint does not generate an answer.',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['question'],
+                properties: {
+                  question: {
+                    type: 'string',
+                    minLength: 1,
+                    maxLength: 2000,
+                    description: 'Question to embed and retrieve context for',
+                  },
+                  topK: {
+                    type: 'integer',
+                    minimum: 1,
+                    maximum: 10,
+                    description: 'Maximum number of chunks to return; overrides the configured default',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Ranked retrieval results, possibly empty when context is insufficient',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/RetrievalResponse' } } },
+          },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '422': { $ref: '#/components/responses/RetrievalProviderFailed' },
+          '503': { $ref: '#/components/responses/RetrievalUnavailable' },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -144,6 +187,51 @@ export const openApiSpec = {
           },
         },
       },
+      RetrievedChunk: {
+        type: 'object',
+        additionalProperties: false,
+        required: [
+          'chunkId',
+          'documentId',
+          'filename',
+          'ordinal',
+          'content',
+          'metadata',
+          'similarity',
+        ],
+        properties: {
+          chunkId: { type: 'string', format: 'uuid' },
+          documentId: { type: 'string', format: 'uuid' },
+          filename: { type: 'string' },
+          ordinal: { type: 'integer', minimum: 0 },
+          content: { type: 'string' },
+          metadata: { type: 'object', additionalProperties: true },
+          similarity: { type: 'number', minimum: 0, maximum: 1 },
+        },
+      },
+      RetrievalResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: [
+          'question',
+          'sufficientContext',
+          'resultCount',
+          'results',
+          'topK',
+          'similarityThreshold',
+        ],
+        properties: {
+          question: { type: 'string' },
+          sufficientContext: { type: 'boolean' },
+          resultCount: { type: 'integer', minimum: 0 },
+          results: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/RetrievedChunk' },
+          },
+          topK: { type: 'integer', minimum: 1, maximum: 10 },
+          similarityThreshold: { type: 'number', minimum: 0, maximum: 1 },
+        },
+      },
       ErrorResponse: {
         type: 'object',
         additionalProperties: false,
@@ -186,6 +274,14 @@ export const openApiSpec = {
       },
       ProcessingFailed: {
         description: 'Document processing failed safely',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } },
+      },
+      RetrievalProviderFailed: {
+        description: 'Question embedding failed safely',
+        content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } },
+      },
+      RetrievalUnavailable: {
+        description: 'Retrieval storage is temporarily unavailable',
         content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } },
       },
     },

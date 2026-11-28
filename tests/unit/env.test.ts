@@ -11,6 +11,8 @@ describe('parseEnv', () => {
     expect(env.PROVIDER_MODE).toBe('fake');
     expect(env.EMBEDDING_MODEL).toBe('gemini-embedding-2');
     expect(env.EMBEDDING_DIMENSIONS).toBe(768);
+    expect(env.TOP_K).toBe(5);
+    expect(env.MIN_SIMILARITY).toBe(0.12);
     expect(env.LLM_MODEL).toBe('gemini-3.5-flash-lite');
   });
 
@@ -35,5 +37,12 @@ describe('parseEnv', () => {
     expect(() =>
       parseEnv({ CHUNK_SIZE_TOKENS: '100', CHUNK_OVERLAP_TOKENS: '100' }),
     ).toThrow(/CHUNK_OVERLAP_TOKENS/);
+  });
+
+  it('rejects invalid retrieval configuration', () => {
+    expect(() => parseEnv({ TOP_K: '0' })).toThrow(/TOP_K/);
+    expect(() => parseEnv({ TOP_K: '11' })).toThrow(/TOP_K/);
+    expect(() => parseEnv({ MIN_SIMILARITY: '-0.1' })).toThrow(/MIN_SIMILARITY/);
+    expect(() => parseEnv({ MIN_SIMILARITY: '1.1' })).toThrow(/MIN_SIMILARITY/);
   });
 });
