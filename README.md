@@ -65,7 +65,7 @@ npm run prisma:generate
 
 Copy `.env.example` to `.env` if you need to override local settings. `prisma.config.ts` loads `DATABASE_URL` from that file for Prisma CLI commands, and the app passes the same URL to the PostgreSQL driver adapter.
 
-The Prisma 7 client is generated into `src/generated/prisma` and is not committed. Run `npm run prisma:generate` after installing dependencies and whenever `prisma/schema.prisma` changes. Only infrastructure adapters import the generated client or `@prisma/adapter-pg`; domain and application code depends on ports only.
+The Prisma 7 client is generated into `src/generated/prisma` and is not committed. The generator explicitly uses ESM with `.js` import specifiers so both `tsx` development and the compiled Node build resolve the generated files. Run `npm run prisma:generate` after installing dependencies and whenever `prisma/schema.prisma` changes. Only infrastructure adapters import the generated client or `@prisma/adapter-pg`; domain and application code depends on ports only.
 
 The initial migration enables the `vector` extension, creates `Document`, `Chunk`, and `Embedding` tables, configures `vector(768)`, and adds an HNSW index with `vector_cosine_ops`. It is preserved from the Prisma 6 setup and requires no destructive migration.
 
