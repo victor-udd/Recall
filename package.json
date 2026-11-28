@@ -14,6 +14,8 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "eval:retrieval": "tsx scripts/evaluate-retrieval.ts",
+    "eval:answers": "tsx scripts/evaluate-answers.ts",
+    "eval:answers:live": "tsx scripts/evaluate-answers-live.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "db:up": "docker compose up -d db",

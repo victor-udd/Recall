@@ -1,0 +1,126 @@
+{
+  "version": "1.0",
+  "config": {
+    "providerMode": "fake",
+    "topK": 5,
+    "maxRetries": 0,
+    "timeoutMs": 10000
+  },
+  "cases": [
+    {
+      "id": "single-chunk",
+      "question": "What does Recall store in PostgreSQL?",
+      "documents": [
+        {
+          "filename": "storage.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores documents and chunks in PostgreSQL."
+        }
+      ],
+      "providerMode": "normal",
+      "live": true,
+      "expectation": {
+        "status": 200,
+        "sufficientContext": true,
+        "minCitations": 1,
+        "answerIncludes": "deterministic fake answer",
+        "citationFilename": "storage.txt"
+      }
+    },
+    {
+      "id": "multiple-chunks",
+      "question": "What does Recall store in PostgreSQL?",
+      "documents": [
+        {
+          "filename": "documents.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores documents in PostgreSQL."
+        },
+        {
+          "filename": "chunks.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores chunks in PostgreSQL."
+        }
+      ],
+      "providerMode": "multipleCitations",
+      "live": true,
+      "expectation": {
+        "status": 200,
+        "sufficientContext": true,
+        "minCitations": 2
+      }
+    },
+    {
+      "id": "insufficient-context",
+      "question": "What is the capital of France?",
+      "documents": [],
+      "providerMode": "normal",
+      "live": true,
+      "expectation": {
+        "status": 200,
+        "sufficientContext": false,
+        "answer": null,
+        "minCitations": 0,
+        "maxCitations": 0
+      }
+    },
+    {
+      "id": "distractor-chunk",
+      "question": "What does Recall store in PostgreSQL?",
+      "documents": [
+        {
+          "filename": "distractor.txt",
+          "mimeType": "text/plain",
+          "content": "The capital of France is Paris."
+        },
+        {
+          "filename": "storage.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores documents in PostgreSQL."
+        }
+      ],
+      "providerMode": "normal",
+      "live": true,
+      "expectation": {
+        "status": 200,
+        "sufficientContext": true,
+        "minCitations": 1,
+        "citationFilename": "storage.txt"
+      }
+    },
+    {
+      "id": "malformed-provider-output",
+      "question": "What does Recall store in PostgreSQL?",
+      "documents": [
+        {
+          "filename": "storage.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores documents in PostgreSQL."
+        }
+      ],
+      "providerMode": "invalidJson",
+      "live": false,
+      "expectation": {
+        "status": 422,
+        "errorCode": "INVALID_GENERATED_ANSWER"
+      }
+    },
+    {
+      "id": "invalid-citation",
+      "question": "What does Recall store in PostgreSQL?",
+      "documents": [
+        {
+          "filename": "storage.txt",
+          "mimeType": "text/plain",
+          "content": "Recall stores documents in PostgreSQL."
+        }
+      ],
+      "providerMode": "invalidCitation",
+      "live": false,
+      "expectation": {
+        "status": 422,
+        "errorCode": "INVALID_GENERATED_ANSWER"
+      }
+    }
+  ]
+}

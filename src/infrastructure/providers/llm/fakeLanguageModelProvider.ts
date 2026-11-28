@@ -8,6 +8,7 @@ import type {
 
 export type FakeLanguageModelMode =
   | 'normal'
+  | 'multipleCitations'
   | 'insufficient'
   | 'invalidJson'
   | 'invalidSchema'
@@ -106,10 +107,21 @@ export class FakeLanguageModelProvider implements LanguageModelProvider {
       };
     }
 
-    const [citation] = citationCandidates(input.prompt);
+    const candidates = citationCandidates(input.prompt);
+    const [citation] = candidates;
     if (!citation) {
       return {
         text: JSON.stringify({ sufficientContext: false, answer: null, citations: [] }),
+      };
+    }
+
+    if (this.mode === 'multipleCitations') {
+      return {
+        text: JSON.stringify({
+          sufficientContext: true,
+          answer: 'This is a deterministic fake answer [1][2].',
+          citations: candidates,
+        }),
       };
     }
 

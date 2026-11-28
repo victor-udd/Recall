@@ -174,7 +174,21 @@ Citation validation is referential-integrity validation only. It proves that a c
 
 Generation uses one overall deadline covering all attempts and backoff waits. If a caller supplies an explicit `AbortSignal`, that signal takes precedence and no competing timeout is started. SDK retries are disabled so application-level retries remain the only retry mechanism.
 
-Automated tests and CI use deterministic fake language models and make no Gemini calls. Answer-quality evaluation cases are fake-provider-backed; a live Gemini quality evaluation is opt-in and is never part of the default test suite. Do not claim real Gemini answer quality was evaluated unless that opt-in evaluation was actually run.
+`evals/answers-v1.json` contains deterministic answer-quality cases: single-chunk and multi-chunk answers, insufficient context, distractor chunks, malformed output, and invalid citations. Run them with:
+
+```bash
+npm run eval:answers
+```
+
+The evaluation uses in-memory storage and fake providers only, makes no Gemini calls, and prints case summaries without document contents. Automated tests and CI also use deterministic fake language models.
+
+For manual review against a locally running Gemini-backed server, run the opt-in script:
+
+```bash
+npm run eval:answers:live
+```
+
+It calls `POST /ask` over HTTP, prints only answer/citation summaries, and is never part of the default test suite. Do not claim real Gemini answer quality was evaluated unless this script was actually run against a Gemini-backed service and the outputs were reviewed.
 
 Rate limiting is not distributed. `APP_RATE_LIMIT_PER_MINUTE` is local configuration only, and any in-memory limiter is single-process: it is not shared across multiple instances, containers, or workers. Do not rely on it as a global abuse-control boundary.
 
@@ -204,6 +218,7 @@ npm test
 npm run test:unit
 npm run test:integration
 npm run eval:retrieval
+npm run eval:answers
 npm audit --audit-level=high
 ```
 

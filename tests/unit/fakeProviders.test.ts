@@ -67,6 +67,19 @@ describe('FakeLanguageModelProvider', () => {
     });
   });
 
+  it('can emit multiple citations for multi-chunk evaluation cases', async () => {
+    const prompt = [
+      '[1] chunkId=chunk-1 | documentId=doc-1 | filename=one.md | ordinal=0',
+      '[2] chunkId=chunk-2 | documentId=doc-2 | filename=two.md | ordinal=0',
+    ].join('\n');
+    const output = await new FakeLanguageModelProvider('multipleCitations').generate(
+      structuredInput(prompt),
+      {},
+    );
+
+    expect(JSON.parse(output.text).citations).toHaveLength(2);
+  });
+
   it('supports insufficient context and failure outputs', async () => {
     await expect(
       new FakeLanguageModelProvider('insufficient').generate(structuredInput(), {}),
