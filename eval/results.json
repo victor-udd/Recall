@@ -1,0 +1,544 @@
+{
+  "summary": {
+    "totalQuestions": 10,
+    "answerableQuestions": 8,
+    "retrievalHits": 8,
+    "retrievalHitRate": 1,
+    "totalCitations": 10,
+    "validCitations": 10,
+    "validCitationRate": 1,
+    "unanswerableQuestions": 2,
+    "correctRefusals": 2,
+    "correctRefusalRate": 1,
+    "averageLatencyMs": 1839,
+    "providerMode": "gemini",
+    "embeddingProvider": "GeminiEmbeddingProvider",
+    "embeddingModel": "gemini-embedding-2",
+    "languageModelProvider": "GeminiLanguageModelProvider",
+    "languageModel": "gemini-3.5-flash-lite"
+  },
+  "ingested": [
+    {
+      "filename": "README.md",
+      "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+      "status": "READY",
+      "chunkCount": 5
+    },
+    {
+      "filename": "recall-operational-notes.txt",
+      "documentId": "3a5af552-a356-47a7-aa4f-e687ce2e7f05",
+      "status": "READY",
+      "chunkCount": 1
+    }
+  ],
+  "rows": [
+    {
+      "id": "q01",
+      "answerable": true,
+      "question": "What host and port does Recall bind to by default, and what security limitation does the README state?",
+      "latencyMs": 2008,
+      "sufficientContext": true,
+      "answer": "Recall is intended for 127.0.0.1 only and has no authentication, meaning it must not be exposed publicly or to untrusted clients without authentication and access controls.",
+      "citations": [
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 0
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.7247124806561653
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.722913132361696
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6711103712189948
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.6571100575662269
+        },
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.6554473287981264
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "answerable": true,
+      "question": "Which PostgreSQL extension and index type does Recall use for vector similarity search?",
+      "latencyMs": 1701,
+      "sufficientContext": true,
+      "answer": "Recall uses the pgvector extension for PostgreSQL and an HNSW index type with vector_cosine_ops for vector similarity search.",
+      "citations": [
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 2
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 4
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 2,
+      "validCitationCount": 2,
+      "retrieved": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.7710925204214085
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.7395365784342716
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.7305664166866405
+        },
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.7009136559757815
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.6901990670796427
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "answerable": true,
+      "question": "What are the default chunk size and chunk overlap settings, and how are tokens approximated?",
+      "latencyMs": 2284,
+      "sufficientContext": true,
+      "answer": "The production default chunk size is 500 approximate tokens with a 75-token overlap. A \"token\" is defined as a whitespace-delimited segment rather than the tokenizer used by a live embedding model.",
+      "citations": [
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 0
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.643778464568946
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.6407035849801281
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6391007039787245
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6316307124431316
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.6101215613033292
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "answerable": true,
+      "question": "What endpoint serves the OpenAPI JSON document?",
+      "latencyMs": 1895,
+      "sufficientContext": true,
+      "answer": "The OpenAPI JSON document is served at the GET /openapi.json endpoint.",
+      "citations": [
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 0
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6437774855692762
+        },
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "filename": "README.md",
+          "ordinal": 3,
+          "similarity": 0.6217830907006717
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6212799242210384
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.620795161534527
+        },
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.5823612462066872
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "answerable": true,
+      "question": "What does the /ask endpoint return when no chunk clears the similarity threshold?",
+      "latencyMs": 1822,
+      "sufficientContext": true,
+      "answer": "When no chunk clears the similarity threshold, the /ask endpoint skips the language model entirely and returns sufficientContext as false, answer as null, and an empty citations array.",
+      "citations": [
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 3
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "documentId": "3a5af552-a356-47a7-aa4f-e687ce2e7f05",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 2,
+      "validCitationCount": 2,
+      "retrieved": [
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.6897622675412206
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6865993142128771
+        },
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "filename": "README.md",
+          "ordinal": 3,
+          "similarity": 0.6830221473060175
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.6656754418967047
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6482680053551758
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "answerable": true,
+      "question": "How does Recall prevent mixing embeddings from different vector spaces?",
+      "latencyMs": 1984,
+      "sufficientContext": true,
+      "answer": "Recall prevents mixing embeddings from different vector spaces by storing the embedding model and dimensions with every vector, searching only vectors from the active provider, and failing closed with a 503 error and EMBEDDING_SPACE_MISMATCH if READY data exists in another space.",
+      "citations": [
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 4
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.7438045907603053
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.7260668383956586
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.6983465372530654
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6866107209457022
+        },
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.6597578335097034
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "answerable": true,
+      "question": "Which embedding and language models does Recall use in Gemini mode, and what must be done when switching embedding providers?",
+      "latencyMs": 1860,
+      "sufficientContext": true,
+      "answer": "In Gemini mode, Recall uses real Gemini adapters, specifically using the embedding model `gemini-embedding-2` (configurable via `EMBEDDING_MODEL`) and the language model `gemini-3.5-flash-lite` (configurable via `LLM_MODEL`). When switching embedding providers (such as between fake and Gemini), existing documents must be deleted and reprocessed because fake and Gemini vectors are incompatible vector spaces that must not be mixed.",
+      "citations": [
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "documentId": "12d33764-5aad-4b6a-b8c3-d43fdc12be96",
+          "filename": "README.md",
+          "ordinal": 3
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.7318918514896376
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.7241064967856046
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6481796536125305
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6389111710893847
+        },
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "filename": "README.md",
+          "ordinal": 3,
+          "similarity": 0.6099621319683303
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "answerable": true,
+      "question": "According to the operational notes, what happens during document upload before a document is marked READY?",
+      "latencyMs": 1773,
+      "sufficientContext": true,
+      "answer": "When a user uploads a plain text or Markdown file, Recall normalizes the text, computes a checksum, chunks the document, creates embeddings, and marks the document READY when processing succeeds.",
+      "citations": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "documentId": "3a5af552-a356-47a7-aa4f-e687ce2e7f05",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0
+        }
+      ],
+      "retrievalHit": true,
+      "citationCount": 1,
+      "validCitationCount": 1,
+      "retrieved": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.706393119121266
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.6246103307817473
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.5919639973500981
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.5771037695984225
+        },
+        {
+          "chunkId": "4e91c86c-5409-4b20-bf45-d133fb254564",
+          "filename": "README.md",
+          "ordinal": 2,
+          "similarity": 0.5662948995496366
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "answerable": false,
+      "question": "What is the capital of France?",
+      "latencyMs": 1506,
+      "sufficientContext": false,
+      "answer": null,
+      "citations": [],
+      "retrievalHit": null,
+      "citationCount": 0,
+      "validCitationCount": 0,
+      "retrieved": [
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "filename": "README.md",
+          "ordinal": 3,
+          "similarity": 0.5259897488327188
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.5225221487853944
+        },
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.5189285474802904
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.5091471964629908
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.4928838027327842
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "answerable": false,
+      "question": "What database password does Recall use in production deployments?",
+      "latencyMs": 1556,
+      "sufficientContext": false,
+      "answer": null,
+      "citations": [],
+      "retrievalHit": null,
+      "citationCount": 0,
+      "validCitationCount": 0,
+      "retrieved": [
+        {
+          "chunkId": "714fca92-0bad-46d7-a793-0678d4690e0b",
+          "filename": "recall-operational-notes.txt",
+          "ordinal": 0,
+          "similarity": 0.7574779518014457
+        },
+        {
+          "chunkId": "55b27b1b-0c39-491a-a0ac-cb15f0add31a",
+          "filename": "README.md",
+          "ordinal": 0,
+          "similarity": 0.7163708467925808
+        },
+        {
+          "chunkId": "ea14dcf9-e765-4220-a712-8304f2f353f2",
+          "filename": "README.md",
+          "ordinal": 4,
+          "similarity": 0.6872315220374886
+        },
+        {
+          "chunkId": "bb3ace59-aff2-4129-bb6a-d8f7a3f52ab2",
+          "filename": "README.md",
+          "ordinal": 1,
+          "similarity": 0.6795136355484375
+        },
+        {
+          "chunkId": "fc3cea09-8344-4086-bea3-c6d0fe9a66be",
+          "filename": "README.md",
+          "ordinal": 3,
+          "similarity": 0.6593621333993422
+        }
+      ]
+    }
+  ]
+}

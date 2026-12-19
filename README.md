@@ -190,15 +190,20 @@ npm run eval:answers:live
 
 It calls `POST /ask` over HTTP, prints only answer/citation summaries, and is never part of the default test suite. Do not claim real Gemini answer quality was evaluated unless this script was actually run against a Gemini-backed service and the outputs were reviewed.
 
-Rate limiting is not distributed. `APP_RATE_LIMIT_PER_MINUTE` is local configuration only, and any in-memory limiter is single-process: it is not shared across multiple instances, containers, or workers. Do not rely on it as a global abuse-control boundary.
+Rate limiting is local and in-memory (`APP_RATE_LIMIT_PER_MINUTE`, default 60 requests/minute per client IP). It is single-process only: not shared across instances/containers/workers and not a substitute for authentication.
 
 ## Provider modes and embedding spaces
 
-`PROVIDER_MODE=fake` is the default. `PROVIDER_MODE=gemini` uses `gemini-embedding-2` for 768-dimensional document/question embeddings and `gemini-3.5-flash-lite` for answers. `GEMINI_API_KEY` is required in Gemini mode. Do not substitute a different generation model silently.
+`PROVIDER_MODE=fake` is the default and is used by automated tests/CI. It uses deterministic local fake embedding/answer providers, requires no API key, and makes no network calls.
 
-Fake embeddings and Gemini embeddings are incompatible vector spaces. **Switching provider modes requires deleting and reprocessing every existing document** so all stored chunks are embedded by the active provider. Re-upload the same documents after changing modes; checksum deduplication means stale documents may need to be deleted first.
+`PROVIDER_MODE=gemini` is opt-in for manual/live runs. It uses real Gemini adapters (`GeminiEmbeddingProvider` + `GeminiLanguageModelProvider`) with `EMBEDDING_MODEL` (default `gemini-embedding-2`) and `LLM_MODEL` (default `gemini-3.5-flash-lite`). `GEMINI_API_KEY` is required. Keep the key only in `.env` (gitignored); do not print or commit it.
 
-Recall stores the embedding model and dimensions with every vector. Retrieval searches only vectors from the active provider and never mixes spaces. Additionally, if any `READY` document has embeddings from another space, retrieval fails closed with `503` and `EMBEDDING_SPACE_MISMATCH` until reprocessing is complete. `MIN_SIMILARITY` must be recalibrated when moving from fake lexical vectors to Gemini semantic embeddings.
+To switch modes:
+1. Set `PROVIDER_MODE=fake` or `PROVIDER_MODE=gemini` in `.env` (or process env).
+2. For Gemini, set `GEMINI_API_KEY` and optionally `EMBEDDING_MODEL` / `LLM_MODEL`.
+3. If switching between fake and Gemini embeddings, delete/reprocess existing documents before asking questions. Stored vectors from different embedding spaces must not be mixed.
+
+Fake embeddings and Gemini embeddings are incompatible vector spaces. Recall stores the embedding model and dimensions with every vector. Retrieval searches only vectors from the active provider and fails closed with `503` + `EMBEDDING_SPACE_MISMATCH` when READY data exists in another space. `MIN_SIMILARITY` may need recalibration when moving from fake lexical vectors to real semantic embeddings.
 
 ## Local database
 
@@ -217,6 +222,20 @@ The Prisma 7 client is generated into `src/generated/prisma` and is not committe
 The initial migration enables the `vector` extension, creates `Document`, `Chunk`, and `Embedding` tables, configures `vector(768)`, and adds an HNSW index with `vector_cosine_ops`. It is preserved from the Prisma 6 setup and requires no destructive migration.
 
 Use `npm run db:down` to stop the database container.
+
+## Evaluation
+
+Manual live-provider evaluation (Gemini mode, not CI) was run on 2026-12-19 using `npm run eval` against a temporary local database with two ingested documents (`eval/docs/README.md`, `eval/docs/recall-operational-notes.txt`) and 10 questions (`eval/questions.json`, including 2 unanswerable).
+
+Results (from `eval/results.md`):
+- Retrieval hit rate (answerable): 8/8 (100.0%)
+- Valid citation rate: 10/10 (100.0%)
+- Correct refusals (unanswerable): 2/2 (100.0%)
+- Average latency: 1839 ms
+
+This is small manual evidence, not a benchmark. CI/tests use fake providers only.
+
+See [`eval/results.md`](eval/results.md).
 
 ## Checks
 

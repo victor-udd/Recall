@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q01",
+    "question": "What host and port does Recall bind to by default, and what security limitation does the README state?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":0}]
+  },
+  {
+    "id": "q02",
+    "question": "Which PostgreSQL extension and index type does Recall use for vector similarity search?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":2}]
+  },
+  {
+    "id": "q03",
+    "question": "What are the default chunk size and chunk overlap settings, and how are tokens approximated?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":0}]
+  },
+  {
+    "id": "q04",
+    "question": "What endpoint serves the OpenAPI JSON document?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":0}]
+  },
+  {
+    "id": "q05",
+    "question": "What does the /ask endpoint return when no chunk clears the similarity threshold?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":3}]
+  },
+  {
+    "id": "q06",
+    "question": "How does Recall prevent mixing embeddings from different vector spaces?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":3}, {"filename":"README.md","ordinal":4}]
+  },
+  {
+    "id": "q07",
+    "question": "Which embedding and language models does Recall use in Gemini mode, and what must be done when switching embedding providers?",
+    "answerable": true,
+    "expectedSources": [{"filename":"README.md","ordinal":3}, {"filename":"README.md","ordinal":4}]
+  },
+  {
+    "id": "q08",
+    "question": "According to the operational notes, what happens during document upload before a document is marked READY?",
+    "answerable": true,
+    "expectedSources": [{"filename":"recall-operational-notes.txt","ordinal":0}]
+  },
+  {
+    "id": "q09",
+    "question": "What is the capital of France?",
+    "answerable": false,
+    "expectedSources": []
+  },
+  {
+    "id": "q10",
+    "question": "What database password does Recall use in production deployments?",
+    "answerable": false,
+    "expectedSources": []
+  }
+]
