@@ -23,7 +23,14 @@ export function createProviders(env: Env): Providers {
   }
 
   return {
-    embeddingProvider: new GeminiEmbeddingProvider({ apiKey: env.GEMINI_API_KEY }),
-    languageModelProvider: new GeminiLanguageModelProvider({ apiKey: env.GEMINI_API_KEY }),
+    embeddingProvider: new GeminiEmbeddingProvider({
+      apiKey: env.GEMINI_API_KEY,
+      model: env.EMBEDDING_MODEL,
+      dimensions: env.EMBEDDING_DIMENSIONS,
+    }),
+    languageModelProvider: new GeminiLanguageModelProvider({
+      apiKey: env.GEMINI_API_KEY,
+      model: env.LLM_MODEL,
+    }),
   };
 }

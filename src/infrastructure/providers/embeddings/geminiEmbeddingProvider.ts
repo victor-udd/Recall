@@ -19,6 +19,8 @@ export interface GeminiEmbedContentClient {
 
 export interface GeminiEmbeddingProviderOptions {
   apiKey: string;
+  model?: string;
+  dimensions?: number;
   client?: GeminiEmbedContentClient;
 }
 
@@ -38,48 +40,59 @@ function prefix(input: EmbeddingInput): string {
 }
 
 export class GeminiEmbeddingProvider implements EmbeddingProvider {
-  readonly model = GEMINI_EMBEDDING_MODEL;
-  readonly dimensions = EXPECTED_EMBEDDING_DIMENSIONS;
+  readonly model: string;
+  readonly dimensions: number;
 
   private readonly client: GeminiEmbedContentClient;
 
   constructor(options: GeminiEmbeddingProviderOptions) {
+    this.model = options.model ?? GEMINI_EMBEDDING_MODEL;
+    this.dimensions = options.dimensions ?? EXPECTED_EMBEDDING_DIMENSIONS;
     this.client = options.client ?? createClient(options.apiKey);
   }
 
   async embed(inputs: EmbeddingInput[], opts: ProviderCallOptions): Promise<number[][]> {
-    const contents = inputs.map(prefix);
-    const params: Record<string, unknown> = {
-      model: this.model,
-      contents,
-      config: {
-        outputDimensionality: this.dimensions,
-        abortSignal: opts.signal,
-      },
-    };
+    const vectors: number[][] = [];
 
-    let response: GeminiEmbeddingResponse;
-    try {
-      response = await this.client.embedContent(params);
-    } catch {
-      throw new Error('Gemini embedding request failed');
-    }
+    for (const input of inputs) {
+      if (opts.signal?.aborted) {
+        throw new Error('Gemini embedding request aborted');
+      }
 
-    const embeddings = response?.embeddings;
-    if (!Array.isArray(embeddings) || embeddings.length !== inputs.length) {
-      throw new Error('Gemini embedding provider returned an invalid vector count');
-    }
+      const params: Record<string, unknown> = {
+        model: this.model,
+        contents: [prefix(input)],
+        config: {
+          outputDimensionality: this.dimensions,
+          abortSignal: opts.signal,
+        },
+      };
 
-    return embeddings.map((embedding) => {
+      let response: GeminiEmbeddingResponse;
+      try {
+        response = await this.client.embedContent(params);
+      } catch {
+        if (opts.signal?.aborted) {
+          throw new Error('Gemini embedding request aborted');
+        }
+        throw new Error('Gemini embedding request failed');
+      }
+
+      const embedding = response?.embeddings?.[0];
       const values = embedding?.values;
       if (
+        !Array.isArray(response?.embeddings) ||
+        response.embeddings.length !== 1 ||
         !Array.isArray(values) ||
         values.length !== this.dimensions ||
         values.some((value) => typeof value !== 'number' || !Number.isFinite(value))
       ) {
         throw new Error('Gemini embedding provider returned an invalid vector');
       }
-      return values;
-    });
+
+      vectors.push(values);
+    }
+
+    return vectors;
   }
 }

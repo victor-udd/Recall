@@ -34,6 +34,11 @@ const server = app.listen(env.PORT, env.HOST, () => {
       host: env.HOST,
       port: env.PORT,
       providerMode: env.PROVIDER_MODE,
+      embeddingProvider: providers.embeddingProvider.constructor.name,
+      embeddingModel: providers.embeddingProvider.model,
+      embeddingDimensions: providers.embeddingProvider.dimensions,
+      languageModelProvider: providers.languageModelProvider.constructor.name,
+      languageModel: providers.languageModelProvider.model,
     },
     'Recall API started',
   );
