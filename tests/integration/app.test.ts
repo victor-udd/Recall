@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
-import { createApp } from '../../src/app';
-import { createTestDeps } from '../helpers/testDeps';
+import { createApp } from '../../src/app.js';
+import { createTestDeps } from '../helpers/testDeps.js';
 
 const app = createApp(createTestDeps());
 

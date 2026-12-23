@@ -1,0 +1,7 @@
+Recall Operational Notes
+
+Recall is a local backend API for document question answering. It stores uploaded document metadata in a PostgreSQL database and stores chunk vectors in a pgvector column. When a user uploads a plain text or Markdown file, Recall normalizes the text, computes a checksum, chunks the document, creates embeddings, and marks the document READY when processing succeeds.
+
+Retrieval uses cosine similarity over stored vectors. The retrieve endpoint returns ranked chunks and a sufficientContext flag. The ask endpoint retrieves context first. If no chunk clears the similarity threshold, the ask endpoint returns sufficientContext false, answer null, and an empty citations array without calling the language model.
+
+The project supports two provider modes. Fake mode is the default for tests and local deterministic runs. Gemini mode is opt-in for live runs and requires GEMINI_API_KEY. When switching embedding providers, existing documents must be reprocessed because fake and Gemini vectors are not compatible.

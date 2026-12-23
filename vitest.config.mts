@@ -5,5 +5,7 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     clearMocks: true,
+    // Integration tests share one local pgvector database; avoid pool contention between files.
+    fileParallelism: false,
   },
 });

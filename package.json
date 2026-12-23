@@ -3,26 +3,53 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local RAG document question-answering API",
+  "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "eval:retrieval": "tsx scripts/evaluate-retrieval.ts",
+    "eval:answers": "tsx scripts/evaluate-answers.ts",
+    "eval:answers:live": "tsx scripts/evaluate-answers-live.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "eval": "tsx scripts/evaluate-live.ts"
   },
   "dependencies": {
+    "@google/genai": "3.6.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "express": "^5.3.0",
+    "multer": "^2.5.0",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
+    "dotenv": "18.0.10",
+    "prisma": "7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.5"
+    }
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
   }
 }

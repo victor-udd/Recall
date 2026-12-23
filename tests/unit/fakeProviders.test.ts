@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeEmbeddingProvider } from '../../src/infrastructure/providers/embeddings/fakeEmbeddingProvider';
-import { FakeLanguageModelProvider } from '../../src/infrastructure/providers/llm/fakeLanguageModelProvider';
+import { ANSWER_JSON_SCHEMA } from '../../src/domain/answer.js';
+import { FakeEmbeddingProvider } from '../../src/infrastructure/providers/embeddings/fakeEmbeddingProvider.js';
+import {
+  FakeLanguageModelProvider,
+  type FakeLanguageModelMode,
+} from '../../src/infrastructure/providers/llm/fakeLanguageModelProvider.js';
+
+const responseFormat = { type: 'json' as const, schema: ANSWER_JSON_SCHEMA };
+const citedPrompt = [
+  '[1] chunkId=chunk-1 | documentId=doc-1 | filename=notes.md | ordinal=0 | similarity=0.42',
+  'content: Recall stores documents in PostgreSQL.',
+].join('\n');
+
+function structuredInput(prompt = citedPrompt) {
+  return { system: 's', prompt, responseFormat };
+}
 
 describe('FakeEmbeddingProvider', () => {
   it('returns deterministic 768-dimensional normalized vectors', async () => {
@@ -35,20 +49,63 @@ describe('FakeEmbeddingProvider', () => {
 });
 
 describe('FakeLanguageModelProvider', () => {
-  it('returns a deterministic answer with a citation', async () => {
+  it('returns deterministic structured JSON with a citation derived from the prompt', async () => {
     const provider = new FakeLanguageModelProvider();
-    const output = await provider.generate({ system: 's', prompt: 'p' }, {});
+    const output = await provider.generate(structuredInput(), {});
 
-    expect(output.text).toContain('[1]');
+    expect(JSON.parse(output.text)).toEqual({
+      sufficientContext: true,
+      answer: 'This is a deterministic fake answer [1].',
+      citations: [
+        {
+          chunkId: 'chunk-1',
+          documentId: 'doc-1',
+          filename: 'notes.md',
+          ordinal: 0,
+        },
+      ],
+    });
   });
 
-  it('supports insufficient-context and failure paths', async () => {
+  it('can emit multiple citations for multi-chunk evaluation cases', async () => {
+    const prompt = [
+      '[1] chunkId=chunk-1 | documentId=doc-1 | filename=one.md | ordinal=0',
+      '[2] chunkId=chunk-2 | documentId=doc-2 | filename=two.md | ordinal=0',
+    ].join('\n');
+    const output = await new FakeLanguageModelProvider('multipleCitations').generate(
+      structuredInput(prompt),
+      {},
+    );
+
+    expect(JSON.parse(output.text).citations).toHaveLength(2);
+  });
+
+  it('supports insufficient context and failure outputs', async () => {
     await expect(
-      new FakeLanguageModelProvider('insufficient').generate({ system: 's', prompt: 'p' }, {}),
-    ).resolves.toEqual({ text: 'INSUFFICIENT_CONTEXT' });
+      new FakeLanguageModelProvider('insufficient').generate(structuredInput(), {}),
+    ).resolves.toEqual({ text: JSON.stringify({ sufficientContext: false, answer: null, citations: [] }) });
 
     await expect(
-      new FakeLanguageModelProvider('error').generate({ system: 's', prompt: 'p' }, {}),
+      new FakeLanguageModelProvider('error').generate(structuredInput(), {}),
     ).rejects.toThrow(/failure/);
+  });
+
+  it.each<FakeLanguageModelMode>(['invalidJson', 'invalidSchema', 'invalidCitation', 'empty'])(
+    'emits %s output for validation tests',
+    async (mode) => {
+      const output = await new FakeLanguageModelProvider(mode).generate(structuredInput(), {});
+
+      expect(typeof output.text).toBe('string');
+      expect(output.text.length).toBeGreaterThan(0);
+    },
+  );
+
+  it('honors an aborted signal during a delayed request', async () => {
+    const provider = new FakeLanguageModelProvider({ delayMs: 50 });
+    const controller = new AbortController();
+    const pending = provider.generate(structuredInput(), { signal: controller.signal });
+    controller.abort();
+
+    await expect(pending).rejects.toThrow(/aborted/);
   });
 });

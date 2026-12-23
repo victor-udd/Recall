@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import type { AppLogger } from '../../logger';
-import { getRequestId } from './requestId';
+import type { AppLogger } from '../../logger.js';
+import { getRequestId } from './requestId.js';
 
 export function requestLoggerMiddleware(logger: AppLogger) {
   return (req: Request, res: Response, next: NextFunction): void => {

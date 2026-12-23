@@ -1,7 +1,11 @@
-import type { AppDeps } from '../../src/app';
-import { parseEnv, type Env } from '../../src/config/env';
-import { createLogger } from '../../src/logger';
-import { createProviders } from '../../src/infrastructure/providers';
+import type { AppDeps } from '../../src/app.js';
+import { parseEnv, type Env } from '../../src/config/env.js';
+import { createLogger } from '../../src/logger.js';
+import { createProviders } from '../../src/infrastructure/providers/index.js';
+import {
+  InMemoryDocumentRepository,
+  InMemoryEmbeddingStore,
+} from './inMemoryPersistence.js';
 
 export interface TestDeps extends AppDeps {
   env: Env;
@@ -16,11 +20,15 @@ export function createTestDeps(overrides: NodeJS.ProcessEnv = {}): TestDeps {
   });
   const logger = createLogger(env);
   const providers = createProviders(env);
+  const documentRepository = new InMemoryDocumentRepository();
+  const embeddingStore = new InMemoryEmbeddingStore(documentRepository);
 
   return {
     env,
     config: env,
     logger,
     ...providers,
+    documentRepository,
+    embeddingStore,
   };
 }

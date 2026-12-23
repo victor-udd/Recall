@@ -23,27 +23,20 @@ const envSchema = z
     CHUNK_SIZE_TOKENS: z.coerce.number().int().positive().default(500),
     CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(75),
     TOP_K: z.coerce.number().int().min(1).max(10).default(5),
-    MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.65),
+    MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.12),
     APP_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
 
     GEMINI_API_KEY: z.string().min(1).optional(),
-    EMBEDDING_MODEL: z.literal('gemini-embedding-2').default('gemini-embedding-2'),
+    EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-2'),
     EMBEDDING_DIMENSIONS: z.coerce.number().int().refine((value) => value === 768, {
       message: 'EMBEDDING_DIMENSIONS must be 768',
     }).default(768),
     EMBEDDING_BATCH_SIZE: z.coerce.number().int().positive().default(16),
-    LLM_MODEL: z.literal('gemini-3.5-flash-lite').default('gemini-3.5-flash-lite'),
+    LLM_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(512),
     PROVIDER_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     PROVIDER_MAX_RETRIES: z.coerce.number().int().nonnegative().default(2),
     RETRY_BASE_DELAY_MS: z.coerce.number().int().nonnegative().default(500),
-
-    EMBEDDING_RPM: z.coerce.number().int().positive().default(60),
-    EMBEDDING_TPM: z.coerce.number().int().positive().default(20_000),
-    EMBEDDING_RPD: z.coerce.number().int().positive().default(1_000),
-    LLM_RPM: z.coerce.number().int().positive().default(5),
-    LLM_TPM: z.coerce.number().int().positive().default(25_000),
-    LLM_RPD: z.coerce.number().int().positive().default(100),
   })
   .superRefine((value, ctx) => {
     if (value.PROVIDER_MODE === 'gemini' && value.GEMINI_API_KEY === undefined) {
